@@ -25,6 +25,7 @@
 \usepackage{color}
 \usepackage{graphicx}
 \usepackage{microtype}
+\usepackage{booktabs}
 
 \usepackage{mathptmx}
 
@@ -163,11 +164,35 @@ viabilizar a geração automatizada de RPAs web.
 \renewcommand{\resumoname}{Abstract}
 \begin{resumoumacoluna}
 \begin{otherlanguage*}{english}
-Versão completa do resumo em língua inglesa.
+Robotic Process Automation (RPA) has become established as a relevant
+approach for executing repetitive, rule-based tasks, but its adoption
+faces recurring challenges at the automation-building stage, which
+traditionally requires manually converting an already-known process into a
+precise sequence of interactions with a system's interface. This work
+investigates to what extent large language models (LLMs) can be used to
+generate executable RPA workflows for web applications from requirements
+described in natural language, proposing an architecture in which the
+LLM's output is translated into a structured intermediate representation
+and submitted to a deterministic syntactic and semantic validation
+mechanism before being executed by a custom engine built on top of
+Playwright. The experimental core of this work compares two generation
+modes from the same textual description: a mode restricted by a formal
+schema (\textit{constrained}) and a mode without structural restriction,
+interpreted tolerantly (\textit{free}), both submitted to the same
+validator, isolating the specific effect of structural restriction on the
+LLM's output. To evaluate the solution, a catalog of eighteen test
+scenarios was built, distributed across three complexity levels, executed
+against a custom, controlled target application, totaling 108 trials per
+data-collection round. The metrics analyzed include generation validity
+rate, execution success rate, requirement adherence, generation time,
+error types, and the need for human intervention. The results obtained
+allow discussing under which conditions each generation mode proves more
+suitable and to what extent the combination of LLM and deterministic
+validation is sufficient to enable the automated generation of web RPAs.
 
 \vspace{\onelineskip}
 \noindent
-\textbf{Keywords:} \textit{keyword 1}. \textit{keyword 2}. \textit{keyword 3}.
+\textbf{Keywords:} \textit{Robotic Process Automation}. \textit{Large Language Models}. \textit{Web Workflow Generation}.
 \end{otherlanguage*}
 \end{resumoumacoluna}
 
@@ -608,16 +633,533 @@ extraída automaticamente é a necessidade de intervenção humana, registrada
 manualmente durante a revisão dos casos em que o workflow gerado exigiu
 correção para se tornar utilizável.
 
+Como o experimento depende de uma API comercial de LLM (Gemini), sujeita a
+indisponibilidade temporária e a limites de requisição diários do nível
+gratuito, a coleta completa dos 108 ensaios não foi viável em uma única
+sessão, sendo distribuída em seis dias distintos (uma combinação
+modo-repetição por dia). Além disso, nem toda chamada à API retorna uma
+resposta de geração válida ou inválida: em alguns casos, a própria
+infraestrutura da API falha (erros HTTP 502/503), antes que qualquer
+geração seja produzida. Esse tipo de falha é tratado como ruído de
+coleta, e não como resultado experimental: todo ensaio cuja chamada ao
+LLM termina em erro de infraestrutura é excluído do cálculo de qualquer
+métrica de geração, execução ou aderência, mas tem sua ocorrência
+registrada separadamente, por constituir, em si, um dado relevante sobre
+a confiabilidade de uma arquitetura que depende de uma API gerenciada de
+terceiros (Seção 5.5).
+
 \section{Resultados}
 
-Apresente os resultados obtidos na pesquisa, utilizando tabelas, gráficos
-e figuras quando ajudarem o leitor a compreender os dados encontrados.
+O catálogo de dezoito cenários, executado nos dois modos de geração com
+três repetições por combinação cenário-modo (Seção 3.6), totaliza 108
+ensaios disparados ($18 \times 2 \times 3$). Como discutido anteriormente, a
+coleta esteve sujeita a falhas de infraestrutura externas à plataforma
+--- respostas HTTP 502/503 da API do Gemini, concentradas em dias
+específicos da coleta --- que não constituem falha de geração nem de
+execução, e por isso são tratadas como ruído de coleta: todo ensaio em
+que a chamada ao LLM retornou um erro de infraestrutura é descartado
+antes do cálculo de qualquer métrica, mas registrado separadamente. Dos
+108 ensaios disparados, 26 (24,07\%) foram excluídos por esse motivo,
+restando 82 ensaios (75,93\%) efetivamente analisados. A Tabela 1 detalha
+essa exclusão por modo e por nível de complexidade.
+
+\begin{table}[htb]
+\caption{Ensaios disparados, excluídos por erro de infraestrutura e utilizados na análise}
+\label{tab:infra}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Recorte & Disparados & Excluídos (infra) & \% excluído & Utilizados \\
+\midrule
+Geral & 108 & 26 & 24,07\% & 82 \\
+\quad constrained & 54 & 15 & 27,78\% & 39 \\
+\quad free & 54 & 11 & 20,37\% & 43 \\
+\quad simples & 36 & 8 & 22,22\% & 28 \\
+\quad intermediário & 36 & 9 & 25,00\% & 27 \\
+\quad complexo & 36 & 9 & 25,00\% & 27 \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+A distribuição das exclusões é razoavelmente equilibrada entre os três
+níveis de complexidade (entre 22,22\% e 25,00\%), o que indica que a
+instabilidade da API não afetou desproporcionalmente nenhum nível
+específico. Já entre os modos, o modo \texttt{constrained} perdeu
+proporcionalmente mais ensaios (27,78\%) do que o modo \texttt{free}
+(20,37\%); essa diferença é relevante para a interpretação dos resultados
+a seguir, pois reduz ligeiramente o tamanho da amostra disponível para o
+modo \texttt{constrained} (n=39) em relação ao modo \texttt{free} (n=43),
+sem no entanto comprometer a comparabilidade geral, já que a diferença
+não tem relação com o desempenho do modo em si --- decorre apenas de em
+qual dia da coleta cada combinação cenário-modo caiu.
+
+\subsection{Resultados agregados gerais}
+
+A Tabela 2 apresenta os resultados agregados sobre os 82 ensaios
+utilizáveis, sem distinção de modo ou nível.
+
+\begin{table}[htb]
+\caption{Resultados agregados gerais (n=82)}
+\label{tab:geral}
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Métrica & Valor \\
+\midrule
+Validade de geração (sintática + semântica) & 100,00\% \\
+Taxa de sucesso de execução & 19,51\% \\
+Taxa de aderência aos requisitos & 19,51\% \\
+Latência média de geração & 4901~ms \\
+Latência mediana de geração & 3806~ms \\
+Tokens de saída (média) & 474 \\
+Duração média de execução & 4089~ms \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+O primeiro resultado a destacar é que a validade estrutural do workflow
+gerado --- isto é, aprovação nas duas camadas do validador determinístico
+descrito na Seção 3.4 --- foi de 100,00\% em todos os 82 ensaios
+utilizáveis, independentemente do modo de geração. Nenhum workflow
+produzido pelo LLM, em nenhum dos dois modos, foi reprovado pelo
+validador. Esse resultado é discutido em detalhe na Seção 5, mas já se
+pode observar aqui a primeira implicação direta: a diferença entre os
+modos de geração --- se houver --- não pode ser explicada por diferença
+na taxa de validade, uma vez que ambos atingiram o máximo possível nessa
+métrica. Qualquer variação observada nas taxas de sucesso de execução e
+de aderência decorre necessariamente de diferenças na qualidade
+\textit{semântica} do workflow gerado --- isto é, se os seletores,
+valores e sequência de ações escolhidos pelo LLM de fato correspondem à
+interface real da aplicação-alvo --- e não da sua validade formal.
+
+A segunda observação é a lacuna acentuada entre validade de geração
+(100,00\%) e sucesso de execução (19,51\%). Essa diferença de quase 80
+pontos percentuais é, em si, um resultado relevante: mostra que, para
+este domínio e nesta arquitetura, a validação determinística é uma
+condição necessária, mas claramente insuficiente, para garantir que o
+workflow gerado funcione de fato contra a aplicação real. A seção 5.6
+detalha os tipos de erro que compõem essa lacuna.
+
+Por fim, nota-se que a taxa de sucesso de execução (19,51\%) e a taxa de
+aderência (19,51\%) coincidem exatamente no agregado geral --- os mesmos
+16 ensaios que tiveram execução bem-sucedida foram também os únicos
+considerados aderentes aos requisitos do cenário correspondente. Essa
+coincidência não se repete, porém, quando os dados são desagregados por
+nível de complexidade (Seção 4.3), o que indica que ela é um efeito da
+agregação e não uma equivalência estrutural entre as duas métricas.
+
+\subsection{Comparação entre os modos de geração}
+
+O eixo experimental central deste trabalho é a comparação entre os modos
+\texttt{constrained} e \texttt{free}. A Tabela 3 apresenta os resultados
+agregados para cada modo.
+
+\begin{table}[htb]
+\caption{Resultados agregados por modo de geração}
+\label{tab:modo}
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+Métrica & constrained (n=39) & free (n=43) \\
+\midrule
+Validade de geração & 100,00\% & 100,00\% \\
+Taxa de sucesso de execução & 17,95\% & 20,93\% \\
+Taxa de aderência & 17,95\% & 20,93\% \\
+Latência média & 4210~ms & 5528~ms \\
+Latência mediana & 3396~ms & 4303~ms \\
+Tokens de saída (média) & 407 & 534 \\
+Duração média de execução & 4253~ms & 3941~ms \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+Contrariamente à expectativa inicial de que restringir estruturalmente a
+saída do LLM por meio de um schema formal (modo \texttt{constrained})
+produziria workflows mais confiáveis, o modo \texttt{free} apresentou
+taxa de sucesso de execução e taxa de aderência \emph{ligeiramente
+superiores} às do modo \texttt{constrained} (20,93\% contra 17,95\% em
+ambas as métricas, uma diferença de cerca de 3 pontos percentuais). Dado
+que os dois modos atingiram validade de geração idêntica (100,00\%), essa
+diferença não pode ser atribuída a uma vantagem do schema formal em
+produzir saída estruturalmente mais correta --- ela se origina
+inteiramente na camada de execução, isto é, na correspondência entre os
+seletores e valores escolhidos pelo LLM e a interface real da
+aplicação-alvo.
+
+O modo \texttt{free} também apresentou latência média maior (5528~ms
+contra 4210~ms) e consumo médio de tokens de saída maior (534 contra
+407). Uma hipótese para essa diferença é que, por não estar restrito a um
+schema formal com campos fixos, o modo \texttt{free} tende a produzir
+descrições mais verbosas para os mesmos passos --- por exemplo, repetindo
+contexto em campos de texto livre que, no modo \texttt{constrained},
+seriam preenchidos por um valor enumerado mais curto. Essa hipótese é
+consistente com a distribuição dos tipos de erro por modo, apresentada na
+Tabela 4.
+
+\begin{table}[htb]
+\caption{Tipos de erro de execução, por modo de geração}
+\label{tab:erros-modo}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Tipo de erro & constrained & free & Total \\
+\midrule
+SelectorNotFoundError & 21 & 12 & 33 \\
+TimeoutError & 11 & 22 & 33 \\
+ForEachIterationFailed & 1 & 5 & 6 \\
+IfBranchFailed & 0 & 2 & 2 \\
+\midrule
+Total de ocorrências & 33 & 41 & 74 \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados. O total de
+ocorrências pode superar o número de ensaios com falha, pois uma mesma execução pode registrar mais de um
+tipo de erro quando a falha ocorre dentro de um passo aninhado (\texttt{forEach} ou \texttt{if}): o erro do
+passo interno e o erro do passo de controle que o envolve são registrados separadamente.}
+\end{table}
+
+A distribuição dos erros por modo reforça um padrão qualitativo
+observado durante a inspeção manual dos workflows gerados: no modo
+\texttt{constrained}, o erro predominante é \texttt{SelectorNotFoundError}
+(21 das 33 ocorrências, 63,6\%), frequentemente associado a casos em que
+o LLM produziu um seletor por \textit{placeholder} para um campo de
+formulário da aplicação-alvo que expõe apenas um rótulo (\texttt{label})
+visível, sem atributo de \textit{placeholder} correspondente --- um viés
+de seleção que se repete de forma consistente entre ensaios distintos
+desse modo, discutido com mais profundidade na Seção 5. Já no modo
+\texttt{free}, o erro predominante é \texttt{TimeoutError} (22 das 41
+ocorrências, 53,7\%), e os dois tipos de erro associados a estruturas de
+controle aninhadas (\texttt{ForEachIterationFailed} e
+\texttt{IfBranchFailed}) ocorrem quase exclusivamente nesse modo (7 das 8
+ocorrências combinadas). Isso sugere que a ausência de restrição
+estrutural não torna o modo \texttt{free} mais propenso a gerar workflows
+sintaticamente incorretos --- a validade de geração permanece em
+100,00\% --- mas pode torná-lo mais propenso a gerar estruturas de
+controle (iteração, decisão condicional) que falham na execução real
+contra a aplicação-alvo.
+
+\subsection{Resultados por nível de complexidade}
+
+A Tabela 5 apresenta os resultados agregados por nível de complexidade do
+cenário, independentemente do modo de geração.
+
+\begin{table}[htb]
+\caption{Resultados agregados por nível de complexidade}
+\label{tab:nivel}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Métrica & simples (n=28) & intermediário (n=27) & complexo (n=27) \\
+\midrule
+Validade de geração & 100,00\% & 100,00\% & 100,00\% \\
+Taxa de sucesso de execução & 35,71\% & 18,52\% & 3,70\% \\
+Taxa de aderência & 35,71\% & 3,70\% & 18,52\% \\
+Latência média & 4529~ms & 4342~ms & 5846~ms \\
+Tokens de saída (média) & 379 & 467 & 579 \\
+Duração média de execução & 3415~ms & 4346~ms & 4532~ms \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+Como esperado, a taxa de sucesso de execução decresce monotonicamente com
+o nível de complexidade (35,71\% $\rightarrow$ 18,52\% $\rightarrow$
+3,70\%), e o consumo médio de tokens de saída cresce na mesma direção
+(379 $\rightarrow$ 467 $\rightarrow$ 579), o que é consistente com
+cenários mais complexos exigirem workflows com mais passos.
+
+O resultado mais chamativo desta tabela, entretanto, é a \emph{inversão}
+entre taxa de sucesso de execução e taxa de aderência nos níveis
+intermediário e complexo --- um padrão que não aparece no nível simples,
+onde as duas métricas coincidem (35,71\% em ambas). No nível
+intermediário, a taxa de sucesso de execução (18,52\%) é bem superior à
+taxa de aderência (3,70\%): a maior parte dos workflows que terminou a
+execução sem erro de automação ainda assim não atendeu integralmente aos
+requisitos do cenário --- por exemplo, por não incluir uma ação
+obrigatória, por extrair um valor diferente do esperado, ou por
+ultrapassar o limite de passos definido no gabarito do cenário (Seção
+3.6). Já no nível complexo ocorre o inverso: a taxa de aderência
+(18,52\%) supera a taxa de sucesso de execução (3,70\%), efeito explicado
+em parte pela presença, nesse nível, do cenário deliberadamente não
+representável pela plataforma (Seção 3.6, cenário
+\texttt{complexo-04-paginas-e-linhas}), para o qual \texttt{expectExecutionSuccess}
+é \texttt{false}: um workflow pode ser considerado aderente a esse
+cenário --- por reconhecer corretamente a limitação e não produzir uma
+estrutura de controle inválida --- sem que isso dependa de uma execução
+bem-sucedida.
+
+Essa inversão é, do ponto de vista metodológico, um argumento a favor de
+medir separadamente sucesso de execução e aderência aos requisitos, em
+vez de tratar a execução sem erro como \textit{proxy} suficiente de
+corretude: workflows "que rodam" e workflows "que atendem ao que foi
+pedido" são, à medida que a complexidade do cenário aumenta,
+progressivamente menos a mesma coisa.
+
+\subsection{Interação entre nível de complexidade e modo de geração}
+
+A Tabela 6 cruza os dois eixos anteriores, apresentando os resultados
+para cada uma das seis combinações nível $\times$ modo.
+
+\begin{table}[htb]
+\caption{Resultados por nível de complexidade e modo de geração}
+\label{tab:nivelmodo}
+\centering
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Nível & Modo & n & Exec.\ sucesso & Aderência & Latência média \\
+\midrule
+simples & constrained & 14 & 35,71\% & 35,71\% & 4243~ms \\
+simples & free & 14 & 35,71\% & 35,71\% & 4816~ms \\
+intermediário & constrained & 12 & 8,33\% & 0,00\% & 4293~ms \\
+intermediário & free & 15 & 26,67\% & 6,67\% & 4381~ms \\
+complexo & constrained & 13 & 7,69\% & 15,38\% & 4099~ms \\
+complexo & free & 14 & 0,00\% & 21,43\% & 7468~ms \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+Três observações se destacam no cruzamento. Primeiro, no nível simples,
+os dois modos produzem resultados idênticos em sucesso de execução e
+aderência (35,71\% em ambos, para ambos os modos), o que sugere que,
+para requisitos lineares e de poucos passos, a presença ou ausência de um
+schema formal não tem efeito mensurável sobre a qualidade do workflow
+gerado --- a tarefa é simples o suficiente para que o LLM a execute
+corretamente (ou incorretamente) de forma independente do modo.
+
+Segundo, no nível intermediário, o modo \texttt{free} teve taxa de
+sucesso de execução mais de três vezes maior que o modo
+\texttt{constrained} (26,67\% contra 8,33\%), mas ambos os modos
+mantiveram taxa de aderência próxima de zero (6,67\% e 0,00\%,
+respectivamente). Isso reforça, em nível mais granular, o achado da
+Seção 4.3: no nível intermediário, "executar sem erro" e "atender ao
+requisito" são, na prática, quase desacoplados, independentemente do
+modo de geração.
+
+Terceiro, no nível complexo, os dois modos se invertem: o modo
+\texttt{constrained} teve sucesso de execução não nulo (7,69\%, contra
+0,00\% do modo \texttt{free}), mas aderência inferior à do modo
+\texttt{free} (15,38\% contra 21,43\%). O modo \texttt{free} também
+apresentou, nesse nível, a maior latência média de todo o experimento
+(7468~ms) e o maior consumo médio de tokens entre as seis combinações
+(647, conforme dado bruto de origem), o que é consistente com a hipótese
+de que, diante de um requisito mais exigente e sem a restrição estrutural
+do schema, o modo \texttt{free} tende a produzir saídas mais longas e
+mais custosas, sem que isso se traduza necessariamente em maior taxa de
+sucesso de execução.
+
+\subsection{Tipos de erro de execução}
+
+Ao todo, foram registradas 74 ocorrências de erro de execução nos 66
+ensaios que não obtiveram sucesso de execução (82 ensaios executados menos
+16 com sucesso), distribuídas em quatro tipos: \texttt{SelectorNotFoundError}
+(33 ocorrências), \texttt{TimeoutError} (33 ocorrências),
+\texttt{ForEachIterationFailed} (6 ocorrências) e \texttt{IfBranchFailed}
+(2 ocorrências). Nenhum erro de validação (sintática ou semântica) foi
+registrado em nenhum ensaio utilizável, reforçando o resultado já
+discutido na Seção 4.1: toda a variabilidade observada nos resultados
+está concentrada na camada de execução, não na camada de geração e
+validação.
+
+A predominância de \texttt{SelectorNotFoundError} e \texttt{TimeoutError}
+--- juntos, 66 das 74 ocorrências (89,2\%) --- é consistente com a decisão
+arquitetural de restringir a seleção de elementos a identificadores
+semânticos (Seção 3.2): quando o LLM escolhe um identificador semântico
+que não corresponde a nenhum elemento real da página (rótulo, texto ou
+\textit{placeholder} inexistente ou levemente diferente do que a
+aplicação-alvo expõe), o motor de execução primeiro aguarda a condição de
+visibilidade do elemento até o limite de tempo configurado --- o que pode
+se manifestar como \texttt{TimeoutError} quando o seletor é
+\emph{quase} correto e o Playwright aguarda uma condição que nunca se
+satisfaz --- e, em outros casos, falha imediatamente ao localizar o
+elemento, manifestando-se como \texttt{SelectorNotFoundError}. Ambos os
+tipos de erro, portanto, têm a mesma causa raiz mais provável: uma
+diferença entre o vocabulário semântico que o LLM assume para a interface
+e o vocabulário semântico que a aplicação-alvo realmente expõe em sua
+marcação HTML --- e não uma falha do motor de execução ou do mecanismo de
+validação, que funcionaram como projetado em todos os 82 ensaios.
 
 \section{Discussão}
 
-Discuta os resultados apresentados, relacionando-os com o referencial
-teórico e apontando convergências, divergências e possíveis explicações
-para os achados.
+\subsection{A restrição estrutural não se traduziu em maior confiabilidade}
+
+O resultado mais direto deste trabalho é também o que mais diverge da
+hipótese inicial: o modo \texttt{constrained} --- em que a chamada ao LLM
+é acompanhada de um \textit{schema} formal que restringe estruturalmente
+a saída --- não produziu workflows mais confiáveis do que o modo
+\texttt{free}, no qual essa restrição está ausente. A taxa de aderência
+observada foi, na verdade, ligeiramente superior no modo \texttt{free}
+(20,93\% contra 17,95\%, Seção 4.2). À primeira vista, esse resultado
+poderia sugerir que impor um \textit{schema} formal é uma precaução
+desnecessária. A leitura mais precisa, no entanto, é outra: a imposição
+estrutural de fato cumpriu integralmente o papel para o qual foi
+desenhada --- garantir a validade sintática e semântica da saída ---,
+mas esse papel não se estende, nem deveria se estender, à correção do
+\textit{conteúdo} dessa saída. Os dois modos atingiram exatamente a mesma
+validade de geração (100,00\%, Seção 4.1), o que já era esperado: restringir
+a \textit{forma} da resposta por um \textit{schema} formal e restringir
+a \textit{forma} da resposta por instrução textual tolerante, seguida de
+um validador determinístico de passagem única (Seção 3.4), são duas
+estratégias igualmente capazes de produzir uma saída bem-formada quando o
+modelo subjacente já é competente na tarefa, como demonstram os 82 ensaios
+sem nenhuma reprovação pelo validador em qualquer dos dois modos.
+
+A diferença entre os modos está inteiramente na camada de execução --- na
+escolha de \emph{quais} valores, seletores e passos preencher dentro de
+uma estrutura válida ---, e não na camada de geração. Isso é compatível
+com a natureza do \textit{schema} formal empregado neste trabalho: ele
+restringe o conjunto de campos e tipos de ação permitidos, mas não tem
+como restringir a escolha semântica de qual rótulo, texto ou
+\textit{placeholder} corresponde ao elemento correto da interface --- essa
+escolha depende do mesmo raciocínio do modelo sobre a descrição em
+linguagem natural e, presumivelmente, sobre os mesmos dados de
+treinamento, em ambos os modos. Dito de outro modo: o \textit{schema}
+formal restringe onde o LLM pode errar, mas não impede que ele erre.
+
+\subsection{Validade formal como condição necessária, mas insuficiente}
+
+A lacuna de quase 80 pontos percentuais entre validade de geração
+(100,00\%) e sucesso de execução (19,51\%, Seção 4.1) confirma, para o
+domínio específico de RPA web, a distinção bem estabelecida na literatura
+entre validade sintática e correção semântica: um modelo gerado pode
+respeitar integralmente as regras formais da notação e, ainda assim, não
+capturar o significado pretendido do processo \cite{bettencourt2026}. O
+mecanismo de validação determinística adotado neste trabalho (Seção 3.4)
+foi eficaz exatamente na dimensão para a qual foi projetado --- nenhum
+workflow estruturalmente malformado chegou ao motor de execução, em
+nenhum dos 82 ensaios --- mas essa eficácia não se estende, e não poderia
+se estender, à verificação de que o seletor escolhido pelo LLM de fato
+corresponde a um elemento existente na página real. Essa é uma limitação
+estrutural, não uma falha de implementação: um validador puramente
+sintático e baseado em regras de domínio (Seção 3.4) não tem acesso ao
+estado real da aplicação-alvo no momento da validação, apenas ao texto do
+workflow proposto. Fechar essa lacuna exigiria um mecanismo de validação
+\emph{semântica contra o DOM real} --- por exemplo, confirmar a existência
+do seletor antes da execução --- o que está fora do escopo da arquitetura
+de passagem única adotada aqui (Seção 3.4) e é discutido como direção
+futura na Seção 6.
+
+\subsection{Seletores semânticos: robustos a mudanças de \textit{layout}, mas não triviais de produzir}
+
+A decisão arquitetural de proibir seletores posicionais ou baseados em
+CSS/XPath, exigindo que todo alvo de interação seja descrito
+semanticamente (Seção 3.2), segue o mesmo princípio adotado pelo agente
+tradutor do AutoRPA \cite{chen2026}: seletores semânticos tendem a
+sobreviver a mudanças estruturais da interface que romperiam seletores
+posicionais. Os resultados deste trabalho corroboram esse princípio
+apenas parcialmente. Por um lado, nenhum dos 82 ensaios utilizáveis
+falhou por um seletor sintaticamente malformado ou por uma referência
+posicional --- o vocabulário semântico de localização (rótulo, papel,
+texto, \textit{placeholder}, identificador de teste) foi respeitado em
+100,00\% dos casos, confirmando que a restrição é tecnicamente viável de
+impor e de seguir. Por outro lado, a predominância de
+\texttt{SelectorNotFoundError} e \texttt{TimeoutError} entre os erros de
+execução --- juntos, 89,2\% das ocorrências registradas (Seção 4.5) ---
+mostra que a correspondência semântica em si não é trivial: o LLM pode
+escolher um atributo semântico plausível, mas que não corresponde
+exatamente ao que a aplicação-alvo expõe em sua marcação HTML, seja por
+inventar um rótulo inexistente, seja por divergir lexicalmente do texto
+literal renderizado (variação de hífen, maiúsculas ou acentuação). Esse
+achado qualifica, sem contradizer, o princípio defendido por
+\citeonline{chen2026}: um seletor semântico só é robusto a mudanças de
+\textit{layout} depois de corretamente ancorado a um elemento real; a
+tradução de linguagem natural para um identificador semântico \emph{correto}
+continua sendo um problema não resolvido pela simples proibição de
+seletores posicionais.
+
+O caso mais recorrente identificado durante a inspeção manual dos
+workflows do modo \texttt{constrained} --- a escolha de um seletor por
+\textit{placeholder} para um campo de formulário da aplicação-alvo que
+expõe apenas um rótulo (\texttt{label}) visível, sem atributo de
+\textit{placeholder} correspondente (Seção 4.2) --- ilustra bem essa
+qualificação. Esse padrão de erro não decorre de uma falha de validação
+nem de uma limitação do \textit{schema} formal, que permite igualmente
+localização por rótulo, papel, texto ou \textit{placeholder}; decorre de
+um viés do próprio modelo em preferir, para campos de formulário em
+geral, o atributo de localização mais comum em sua distribuição de
+treinamento (\textit{placeholder}), independentemente de qual atributo a
+interface real de fato expõe. Esse é um tipo de erro que nenhuma das
+duas camadas do validador determinístico deste trabalho está posicionada
+para capturar antecipadamente, por não ter acesso ao DOM real no momento
+da validação (Seção 5.2) --- reforçando que a solução para esse problema
+específico está na verificação contra o estado real da aplicação, e não
+em mais uma regra sintática.
+
+\subsection{Execução sem erro não equivale a atender ao requisito}
+
+Um dos achados mais relevantes deste trabalho para a prática de avaliação
+de sistemas de geração de automação é a inversão, observada nos níveis
+intermediário e complexo, entre taxa de sucesso de execução e taxa de
+aderência aos requisitos (Seção 4.3). No nível intermediário, a maioria
+dos workflows que terminou a execução sem erro de automação ainda assim
+não atendeu integralmente ao requisito do cenário --- por omitir uma ação
+obrigatória, extrair um valor diferente do esperado ou exceder o limite
+de passos definido no gabarito. Esse resultado tem implicação direta para
+a própria definição de RPA revisada na Seção 2.1: a literatura caracteriza
+RPA como uma automação de natureza baseada em regras, que produz um
+resultado determinístico e previsível \cite{wewerka2020} --- uma
+caracterização que pressupõe, implicitamente, que um script que executa
+sem erro produz o resultado correto, porque o script foi escrito
+manualmente para fazer exatamente aquilo. Essa pressuposição deixa de se
+sustentar quando a lógica do processo é gerada por um LLM: um workflow
+pode ser sintaticamente válido, executar sem lançar nenhum erro de
+automação, e ainda assim não corresponder ao processo que o
+usuário pretendia descrever. Isso significa que, para sistemas de geração
+de RPA assistida por LLM, "não falhar" não pode ser adotado como critério
+único ou suficiente de avaliação --- uma taxa de sucesso de execução
+isolada, sem uma métrica independente de aderência aos requisitos como a
+empregada neste trabalho (Seção 3.6), superestimaria sistematicamente a
+qualidade real da automação gerada.
+
+\subsection{Reprodutibilidade de API comercial como limitação metodológica concreta}
+
+A literatura sobre geração de modelos de processo por LLM já identifica a
+reprodutibilidade como uma preocupação documentada: por dependerem de
+APIs cujas configurações internas evoluem ao longo do tempo, resultados
+considerados robustos num dado momento podem se tornar difíceis de
+reproduzir sob condições nominalmente semelhantes \cite{bettencourt2026}.
+Este trabalho oferece uma ilustração concreta e tempestiva dessa
+preocupação, em uma escala de tempo muito menor do que a usualmente
+discutida na literatura (meses ou anos entre atualizações de modelo): dos
+108 ensaios disparados ao longo dos seis dias de coleta, 26 (24,07\%)
+foram perdidos por erro de infraestrutura da própria API do Gemini (HTTP
+502/503), um padrão que se repetiu por três dias consecutivos da coleta
+(Seção 3.6). Esse tipo de falha não guarda relação com a qualidade do
+prompt, do \textit{schema} ou do modelo escolhido --- é uma propriedade
+da disponibilidade operacional do serviço gerenciado em um dado momento,
+inteiramente fora do controle do pesquisador.
+
+A implicação metodológica é direta: qualquer pesquisa que dependa de uma
+API comercial de LLM gerenciada por terceiros deve tratar a
+indisponibilidade parcial como um resultado experimental esperado, não
+como uma anomalia a ser escondida ou descartada sem registro. A decisão
+deste trabalho de registrar todo erro de infraestrutura separadamente, e
+de excluí-lo do cálculo das métricas de geração, execução e aderência em
+vez de contabilizá-lo como falha de geração (Seção 3.6), foi o que
+permitiu isolar esse ruído de coleta da variável de interesse real --- o
+efeito do modo de geração. Sem essa separação, a taxa de sucesso do modo
+\texttt{constrained} apareceria artificialmente mais baixa nos dias em
+que a instabilidade da API foi maior (Seção 4, Tabela 1), por motivos que
+nada têm a ver com a presença ou a ausência do \textit{schema} formal.
+Para trabalhos futuros que dependam de uma API comercial equivalente,
+recomenda-se reservar explicitamente uma margem de repetições
+excedentes na coleta, de modo que perdas por infraestrutura não reduzam o
+tamanho efetivo da amostra abaixo do planejado.
 
 \section{Considerações finais}
 
