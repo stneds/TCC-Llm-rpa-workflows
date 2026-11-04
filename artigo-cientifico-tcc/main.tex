@@ -218,7 +218,11 @@ Modelos de Linguagem de Grande Escala (LLMs) ampliou as possibilidades de
 interação entre usuários e sistemas de automação. Em vez de exigir que toda
 a lógica de um processo seja especificada manualmente, modelos de linguagem
 podem interpretar descrições textuais de processos e produzir representações
-estruturadas \cite{bettencourt2026}. Essa possibilidade já vem sendo
+estruturadas \cite{bettencourt2026}. Esse deslocamento é descrito na
+literatura como a transição de Robotic Process Automation para Agentic
+Process Automation (APA) --- da automação baseada em fluxos programados
+manualmente para uma automação em que o próprio LLM orquestra a lógica do
+processo \cite{fan2025}. Essa possibilidade já vem sendo
 explorada diretamente no contexto de RPA: \citeonline{chen2026} propõem o
 AutoRPA, no qual agentes baseados em LLM sintetizam funções de automação
 reutilizáveis a partir da observação de interações com a interface gráfica.
@@ -370,23 +374,47 @@ uma decisão deliberada de escopo: o comparativo central aqui não é entre
 diferentes técnicas de instrução, mas entre a presença ou a ausência de
 uma restrição estrutural formal (\textit{schema}) no momento da geração
 --- exatamente a distinção que separa, na literatura revisada, os
-métodos baseados em representações formais (como POWL, usada por Kourani
-et al. 2025 apud \citeonline{bettencourt2026}) dos métodos que delegam a
-validade da saída inteiramente ao julgamento do modelo.
+métodos baseados em representações formais (como POWL, representação
+baseada em redes de Petri empregada pelo ProMoAI \cite{kourani2024promoai})
+dos métodos que delegam a validade da saída inteiramente ao julgamento do
+modelo.
+
+Essa distinção --- restringir estruturalmente a geração versus deixá-la
+livre e validar depois --- não é exclusiva do domínio de modelagem de
+processo: é também estudada na literatura geral sobre geração estruturada
+em LLMs. \citeonline{tam2024} comparam três níveis de restrição formal de
+saída (decodificação restrita por \textit{schema}, instrução textual de
+formatação e conversão de texto livre para formato estruturado) contra
+geração totalmente livre, em cinco LLMs e tarefas de raciocínio e de
+classificação. Os autores constatam que, em tarefas de raciocínio, a
+restrição degrada o desempenho de forma gradual --- quanto mais rígida a
+restrição, maior a queda ---, por comprimir o espaço de deliberação do
+modelo e impor uma ordem de geração que suprime o raciocínio implícito
+que ele realizaria em texto livre; em tarefas de classificação, o efeito
+se inverte, pois o \textit{schema} reduz erros ao restringir o espaço de
+respostas possíveis. Entre os modelos testados, o Gemini foi o menos
+sensível à restrição em tarefas de raciocínio, ao contrário do colapso
+observado em outros modelos \cite{tam2024}. Esse resultado --- obtido
+fora do domínio de RPA ou BPM --- estabelece que o efeito de uma
+restrição estrutural formal sobre a qualidade da saída de um LLM depende
+da natureza da tarefa e do modelo utilizado, e é a motivação teórica mais
+direta para o eixo experimental deste trabalho (Seção 3.3).
 
 Um segundo mecanismo recorrente é o \textbf{refinamento iterativo}: no
-framework ProMoAI, por exemplo, um laço de retroalimentação captura erros
-de validação e os devolve ao LLM, permitindo até quinze rodadas de
-correção antes de aceitar o modelo gerado (Kourani et al. 2025 apud
-\citeonline{bettencourt2026}). A arquitetura deste trabalho diverge
-deliberadamente desse padrão: a validação é de \textit{passagem única}
---- um workflow reprovado é descartado e registrado como inválido, sem
-retroalimentação automática ao LLM --- o que simplifica a comparação
-experimental entre os modos \texttt{constrained} e \texttt{free} (a taxa
-de validade observada reflete a capacidade do LLM na primeira tentativa,
-não o efeito de múltiplas correções), ao custo de uma taxa de sucesso
-potencialmente menor do que a relatada por sistemas com refinamento
-iterativo.
+framework ProMoAI, um laço de autocorreção captura erros de validação do
+código gerado e os devolve ao LLM como parte do histórico de conversação,
+permitindo múltiplas rodadas de correção antes de aceitar o modelo gerado
+--- distinto de um segundo laço, também presente na ferramenta, em que o
+refinamento é conduzido por \textit{feedback} semântico de um usuário
+humano, não por erro de validação \cite{kourani2024promoai}. A
+arquitetura deste trabalho diverge deliberadamente do primeiro padrão: a
+validação é de \textit{passagem única} --- um workflow reprovado é
+descartado e registrado como inválido, sem retroalimentação automática ao
+LLM --- o que simplifica a comparação experimental entre os modos
+\texttt{constrained} e \texttt{free} (a taxa de validade observada
+reflete a capacidade do LLM na primeira tentativa, não o efeito de
+múltiplas correções), ao custo de uma taxa de sucesso potencialmente
+menor do que a relatada por sistemas com refinamento iterativo.
 
 Por fim, a literatura também documenta limitações relevantes para a
 interpretação dos resultados deste trabalho. Primeiro, a distinção entre
@@ -412,15 +440,20 @@ avaliação não se transferem diretamente para outro.
 
 \subsection{Geração de automações RPA a partir de interações com modelos de linguagem}
 
-Aproximando a discussão do domínio específico de RPA para aplicações
+\citeonline{yao2023} propõem o ReAct, paradigma em que um agente de LLM
+intercala explicitamente raciocínio e ação em um ciclo de passos
+\textit{Thought-Action-Observation}: a cada iteração, o modelo gera um
+traço de raciocínio em linguagem natural, executa uma ação sobre o
+ambiente e recebe de volta uma observação que realimenta o próximo ciclo.
+Aproximando essa discussão do domínio específico de RPA para aplicações
 web, \citeonline{chen2026} formalizam a mesma tensão que motiva a
-Introdução deste trabalho: agentes de LLM no estilo ReAct --- que
-observam a tela, raciocinam e decidem a próxima ação a cada passo ---
-alcançam alta flexibilidade, mas a um custo de token e tempo proibitivo
-quando a mesma tarefa precisa ser repetida; já o RPA tradicional é
-eficiente em tempo de execução, porém exige esforço manual significativo
-para construir e manter, sendo frágil a mudanças de \textit{layout} da
-interface. A proposta dos autores, AutoRPA, ataca exatamente essa lacuna
+Introdução deste trabalho: agentes nesse estilo ReAct --- que observam a
+tela, raciocinam e decidem a próxima ação a cada passo --- alcançam alta
+flexibilidade, mas a um custo de token e tempo proibitivo quando a mesma
+tarefa precisa ser repetida; já o RPA tradicional é eficiente em tempo de
+execução, porém exige esforço manual significativo para construir e
+manter, sendo frágil a mudanças de \textit{layout} da interface. A
+proposta dos autores, AutoRPA, ataca exatamente essa lacuna
 intermediária: um agente \textit{tradutor} converte, passo a passo, as
 ações originalmente ``codificadas de forma rígida'' pelo agente ReAct
 (índices de elemento ou coordenadas absolutas de tela, como
