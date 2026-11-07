@@ -1,0 +1,123 @@
+% ============================================================================
+% Referências bibliográficas — formato BibTeX
+% Usado pelo pacote abntex2cite (opção [alf]) para gerar as referências no
+% padrão ABNT NBR 6023 automaticamente a partir de \cite{chave}.
+%
+% Modelo básico ABNT (para referência manual, se preferir):
+%   SOBRENOME, Nome do Autor. Título. Edição. Local: Editora, Data.
+%
+% Apague o exemplo abaixo e adicione as fontes reais do seu artigo.
+% ============================================================================
+
+@book{exemplo2024,
+	author    = {Sobrenome, Nome do Autor},
+	title     = {Título do livro de exemplo},
+	edition   = {2},
+	address   = {Teresina},
+	publisher = {Editora Exemplo},
+	year      = {2024}
+}
+
+% ----------------------------------------------------------------------------
+% Referências citadas na Introdução
+% ----------------------------------------------------------------------------
+
+@misc{wewerka2020,
+	author       = {Wewerka, Judith and Reichert, Manfred},
+	title        = {Robotic Process Automation --- A Systematic Literature Review and Assessment Framework},
+	year         = {2020},
+	howpublished = {\url{https://arxiv.org/abs/2012.11951}},
+	note         = {Acesso em: 12 ago. 2026}
+}
+
+@article{syed2020,
+	author  = {Syed, Rehan and others},
+	title   = {Robotic Process Automation: Contemporary themes and challenges},
+	journal = {Computers in Industry},
+	volume  = {115},
+	pages   = {103162},
+	year    = {2020},
+	doi     = {10.1016/j.compind.2019.103162}
+}
+
+@misc{bettencourt2026,
+	author       = {Bettencourt, João and Guerreiro, Sérgio},
+	title        = {Large Language Models to Enhance Business Process Modeling: Past, Present, and Future Trends},
+	year         = {2026},
+	howpublished = {\url{https://arxiv.org/abs/2604.14034}},
+	note         = {Acesso em: 12 ago. 2026}
+}
+
+@misc{chen2026,
+	author       = {Chen, Minghao and Hu, Xinyi and Yu, Zhou and Yin, Yufei},
+	title        = {AutoRPA: Efficient GUI Automation through LLM-Driven Code Synthesis from Interactions},
+	year         = {2026},
+	howpublished = {\url{https://arxiv.org/abs/2605.21082}},
+	note         = {Acesso em: 12 ago. 2026}
+}
+
+@misc{microsoftcopilot2026,
+	author       = {{Microsoft}},
+	title        = {Create your first cloud flow using {Copilot}},
+	year         = {2026},
+	howpublished = {Microsoft Learn. \url{https://learn.microsoft.com/en-us/power-automate/create-cloud-flow-using-copilot}},
+	note         = {Acesso em: 12 ago. 2026}
+}
+
+@misc{microsoftdesktop2026,
+	author       = {{Microsoft}},
+	title        = {Get started with {Copilot} in {Power Automate} for desktop},
+	year         = {2026},
+	howpublished = {Microsoft Learn. \url{https://learn.microsoft.com/en-us/power-automate/desktop-flows/copilot-in-power-automate-for-desktop}},
+	note         = {Acesso em: 12 ago. 2026}
+}
+
+% ----------------------------------------------------------------------------
+% Referências adicionadas a partir da análise de arquivos-base (nov. 2026)
+% ----------------------------------------------------------------------------
+
+@inproceedings{tam2024,
+	author    = {Tam, Zhi Rui and Wu, Cheng-Kuang and Tsai, Yi-Lin and Lin, Chieh-Yen and Lee, Hung-yi and Chen, Yun-Nung},
+	title     = {Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models},
+	booktitle = {Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing: Industry Track},
+	year      = {2024},
+	pages     = {1218--1236},
+	address   = {Miami, Florida, USA},
+	publisher = {Association for Computational Linguistics}
+}
+
+@inproceedings{fan2025,
+	author       = {Fan, Shengda and Cong, Xin and Fu, Yuepeng and Zhang, Zhong and Zhang, Shuyan and Liu, Yuanwei and Wu, Yesai and Lin, Yankai and Liu, Zhiyuan and Sun, Maosong},
+	title        = {{WorkflowLLM}: Enhancing Workflow Orchestration Capability of Large Language Models},
+	booktitle    = {International Conference on Learning Representations (ICLR 2025)},
+	year         = {2025},
+	howpublished = {\url{https://arxiv.org/abs/2411.05451}},
+	note         = {Acesso em: 04 nov. 2026}
+}
+
+@inproceedings{zhou2024,
+	author       = {Zhou, Shuyan and Xu, Frank F. and Zhu, Hao and Zhou, Xuhui and Lo, Robert and Sridhar, Abishek and Cheng, Xianyi and Ou, Tianyue and Bisk, Yonatan and Fried, Daniel and Alon, Uri and Neubig, Graham},
+	title        = {{WebArena}: A Realistic Web Environment for Building Autonomous Agents},
+	booktitle    = {International Conference on Learning Representations (ICLR 2024)},
+	year         = {2024},
+	howpublished = {\url{https://arxiv.org/abs/2307.13854}},
+	note         = {Acesso em: 04 nov. 2026}
+}
+
+@inproceedings{kourani2024promoai,
+	author    = {Kourani, Humam and Berti, Alessandro and Schuster, Daniel and van der Aalst, Wil M. P.},
+	title     = {{ProMoAI}: Process Modeling with Generative AI},
+	booktitle = {Proceedings of the Thirty-Third International Joint Conference on Artificial Intelligence (IJCAI-24), Demonstrations Track},
+	pages     = {8708--8712},
+	year      = {2024},
+	doi       = {10.24963/ijcai.2024/1014}
+}
+
+@inproceedings{yao2023,
+	author       = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+	title        = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+	booktitle    = {International Conference on Learning Representations (ICLR 2023)},
+	year         = {2023},
+	howpublished = {\url{https://arxiv.org/abs/2210.03629}},
+	note         = {Acesso em: 04 nov. 2026}
+}

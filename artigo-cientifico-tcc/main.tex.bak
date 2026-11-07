@@ -1,0 +1,1195 @@
+% ============================================================================
+% Modelo de ARTIGO CIENTÍFICO — Instituto de Ensino Superior (iCEV)
+% ============================================================================
+% COMO USAR NO OVERLEAF:
+%   1. Faça upload desta pasta inteira (main.tex + referencias.bib) como um
+%      novo projeto.
+%   2. Edite os campos marcados com "TODO" abaixo (título, autor, curso).
+%   3. Escreva o conteúdo de cada seção no lugar dos parágrafos de exemplo.
+% ============================================================================
+
+\documentclass[
+	article,
+	12pt,
+	oneside,
+	a4paper,
+	section=TITLE,
+	english,
+	brazil,
+	sumario=tradicional
+	]{abntex2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{booktabs}
+
+\usepackage{mathptmx}
+
+\renewcommand{\ABNTEXsectionfont}{\rmfamily\bfseries}
+\renewcommand{\ABNTEXsectionfontsize}{\fontsize{18}{21.6}\selectfont}
+
+\usepackage[brazilian,hyperpageref]{backref}
+\usepackage[alf]{abntex2cite}
+
+\renewcommand{\backrefpagesname}{Citado na(s) página(s):~}
+\renewcommand{\backref}{}
+\renewcommand*{\backrefalt}[4]{
+	\ifcase #1 %
+		Nenhuma citação no texto.%
+	\or
+		Citado na página #2.%
+	\else
+		Citado #1 vezes nas páginas #2.%
+	\fi}%
+
+\newcommand{\logoicevheader}{\includegraphics[height=1.9cm]{imagens/logo-icev}}
+
+\makepagestyle{icevpretextual}
+\makeoddhead{icevpretextual}{}{\logoicevheader}{}
+
+\makepagestyle{icevheadings}
+\makeoddhead{icevheadings}{}{\logoicevheader}{}
+\makeoddfoot{icevheadings}{}{\thepage}{}
+
+\setlength{\headheight}{2.0cm}
+\setlength{\headsep}{0.5cm}
+\checkandfixthelayout
+
+\providecommand{\imprimirsubtitulo}{}
+\newcommand{\subtitulo}[1]{\renewcommand{\imprimirsubtitulo}{#1}}
+
+% TODO: preencha com os dados reais do seu trabalho. Em \autor, informe o
+% nome do aluno e, na linha seguinte (separados por \\), o nome do professor
+% orientador. Se o trabalho não tiver subtítulo, apague a linha
+% \subtitulo{} e o \par correspondente dela dentro do \maketitle logo abaixo.
+\titulo{Geração de Workflows RPA a partir de Linguagem Natural com LLMs}
+\subtitulo{avaliação experimental entre geração restrita e livre por schema em aplicações web}
+\autor{Antonio Santana Castelo Branco Bisneto \\ Lucas Silva Costa}
+\local{Teresina -- PI}
+\data{08/09/2026}
+
+\renewcommand{\maketitle}{%
+	\thispagestyle{icevpretextual}
+	\begin{center}
+		{\fontsize{18}{21.6}\selectfont\bfseries\MakeUppercase{\imprimirtitulo}\par}
+		{\fontsize{18}{21.6}\selectfont\imprimirsubtitulo\par}
+	\end{center}
+	\vspace{2cm}
+	\begin{flushright}
+		\fontsize{14}{16.8}\selectfont\imprimirautor
+	\end{flushright}
+	\vspace{2.5cm}
+}
+
+\renewenvironment{resumoumacoluna}[1][\resumoname]{%
+	\PRIVATEbookmarkthis{#1}%
+	\parindent0pt\relax
+	\noindent\textbf{#1:}\par
+	\vspace{12pt}
+}{%
+	\par
+	\PRIVATEclearpageifneeded
+}
+
+\definecolor{blue}{RGB}{41,5,195}
+\makeatletter
+\hypersetup{
+		pdftitle={\@title},
+		pdfauthor={\@author},
+		pdfsubject={Artigo científico},
+		pdfcreator={LaTeX with abnTeX2},
+		pdfkeywords={icev}{artigo}{cientifico},
+		colorlinks=true,
+		linkcolor=blue,
+		citecolor=blue,
+		filecolor=magenta,
+		urlcolor=blue,
+		bookmarksdepth=4
+}
+\makeatother
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+\makeindex
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+\pagestyle{icevpretextual}
+
+\maketitle
+
+% Resumo: parágrafo único, de 150 a 500 palavras (NBR 6022:2018).
+\begin{resumoumacoluna}
+A Automação Robótica de Processos (RPA) tem se consolidado como uma
+abordagem relevante para a execução de tarefas repetitivas e baseadas em
+regras, mas sua adoção enfrenta desafios recorrentes na etapa de
+construção das automações, que tradicionalmente exige converter
+manualmente um processo já conhecido em uma sequência precisa de
+interações com a interface de um sistema. Este trabalho investiga em que
+medida modelos de linguagem de grande escala (LLMs) podem ser utilizados
+para gerar workflows RPA executáveis em aplicações web a partir de
+requisitos descritos em linguagem natural, propondo uma arquitetura na
+qual a saída do LLM é traduzida em uma representação intermediária
+estruturada e submetida a um mecanismo determinístico de validação
+sintática e semântica antes de ser executada por um motor próprio
+construído sobre o Playwright. O eixo experimental do trabalho compara
+dois modos de geração a partir da mesma descrição textual: um modo
+restrito por schema formal (\textit{constrained}) e um modo sem restrição
+estrutural, interpretado de forma tolerante (\textit{free}), ambos
+submetidos ao mesmo validador, isolando o efeito específico da restrição
+estrutural sobre a saída do LLM. Para avaliar a solução, foi construído um
+catálogo de dezoito cenários de teste, distribuídos em três níveis de
+complexidade, executados contra uma aplicação-alvo própria e controlada,
+totalizando 108 ensaios por rodada de coleta. As métricas analisadas
+incluem taxa de validade da geração, taxa de sucesso de execução,
+aderência aos requisitos, tempo de geração, tipos de erro e necessidade de
+intervenção humana. Os resultados obtidos permitem discutir em que
+condições cada modo de geração se mostra mais adequado e em que medida a
+combinação entre LLM e validação determinística é suficiente para
+viabilizar a geração automatizada de RPAs web.
+
+\vspace{\onelineskip}
+\noindent
+\textbf{Palavras-chave:} \textit{Automação Robótica de Processos}. \textit{Modelos de Linguagem de Grande Escala}. \textit{Geração de Workflows Web}.
+\end{resumoumacoluna}
+
+% Abstract: opcional pela NBR 6022, mas comum no modelo do iCEV.
+\renewcommand{\resumoname}{Abstract}
+\begin{resumoumacoluna}
+\begin{otherlanguage*}{english}
+Robotic Process Automation (RPA) has become established as a relevant
+approach for executing repetitive, rule-based tasks, but its adoption
+faces recurring challenges at the automation-building stage, which
+traditionally requires manually converting an already-known process into a
+precise sequence of interactions with a system's interface. This work
+investigates to what extent large language models (LLMs) can be used to
+generate executable RPA workflows for web applications from requirements
+described in natural language, proposing an architecture in which the
+LLM's output is translated into a structured intermediate representation
+and submitted to a deterministic syntactic and semantic validation
+mechanism before being executed by a custom engine built on top of
+Playwright. The experimental core of this work compares two generation
+modes from the same textual description: a mode restricted by a formal
+schema (\textit{constrained}) and a mode without structural restriction,
+interpreted tolerantly (\textit{free}), both submitted to the same
+validator, isolating the specific effect of structural restriction on the
+LLM's output. To evaluate the solution, a catalog of eighteen test
+scenarios was built, distributed across three complexity levels, executed
+against a custom, controlled target application, totaling 108 trials per
+data-collection round. The metrics analyzed include generation validity
+rate, execution success rate, requirement adherence, generation time,
+error types, and the need for human intervention. The results obtained
+allow discussing under which conditions each generation mode proves more
+suitable and to what extent the combination of LLM and deterministic
+validation is sufficient to enable the automated generation of web RPAs.
+
+\vspace{\onelineskip}
+\noindent
+\textbf{Keywords:} \textit{Robotic Process Automation}. \textit{Large Language Models}. \textit{Web Workflow Generation}.
+\end{otherlanguage*}
+\end{resumoumacoluna}
+
+\textual
+\pagestyle{icevheadings}
+
+\section{Introdução}
+
+Robotic Process Automation (RPA) é uma abordagem de automação voltada
+principalmente à execução de tarefas repetitivas, estruturadas e baseadas em
+regras, permitindo que bots de software reproduzam interações normalmente
+realizadas por usuários em sistemas digitais. A literatura aponta RPA como
+uma área de crescente relevância para organizações, ao mesmo tempo em que
+identifica desafios relacionados à seleção de processos, desenvolvimento,
+manutenção, governança e evolução das automações \cite{wewerka2020,
+syed2020}. Entre esses desafios, a própria construção inicial da automação
+concentra parte relevante do esforço, pois exige converter manualmente um
+processo já conhecido em uma sequência precisa de interações com a
+interface do sistema-alvo.
+
+Nos últimos anos, o avanço da inteligência artificial generativa e dos
+Modelos de Linguagem de Grande Escala (LLMs) ampliou as possibilidades de
+interação entre usuários e sistemas de automação. Em vez de exigir que toda
+a lógica de um processo seja especificada manualmente, modelos de linguagem
+podem interpretar descrições textuais de processos e produzir representações
+estruturadas \cite{bettencourt2026}. Esse deslocamento é descrito na
+literatura como a transição de Robotic Process Automation para Agentic
+Process Automation (APA) --- da automação baseada em fluxos programados
+manualmente para uma automação em que o próprio LLM orquestra a lógica do
+processo \cite{fan2025}. Essa possibilidade já vem sendo
+explorada diretamente no contexto de RPA: \citeonline{chen2026} propõem o
+AutoRPA, no qual agentes baseados em LLM sintetizam funções de automação
+reutilizáveis a partir da observação de interações com a interface gráfica.
+A aplicação industrial reforça a relevância do problema: o Microsoft Power
+Automate já disponibiliza recursos de Copilot capazes de receber descrições
+em linguagem natural e gerar estruturas de automação
+\cite{microsoftcopilot2026}. Esse cenário demonstra que o tema está
+alinhado a uma tendência tecnológica real --- mas também que a contribuição
+deste trabalho não pode ser apresentada como a simples ideia de gerar
+automações por linguagem natural, e sim como a arquitetura adotada, o
+recorte de uma representação intermediária estruturada submetida a
+validação determinística, e a avaliação sistemática da solução.
+
+O problema de pesquisa que orienta este trabalho é: em que medida modelos de
+linguagem de grande escala podem ser utilizados para gerar workflows RPA
+executáveis em aplicações web a partir de requisitos descritos em linguagem
+natural? Parte-se da hipótese de que a utilização de um LLM existente,
+combinada com uma representação intermediária estruturada e um mecanismo
+determinístico de validação e execução, pode reduzir o esforço necessário
+para construir RPAs web, mantendo uma taxa de sucesso suficiente para
+demonstrar a viabilidade da abordagem em processos controlados.
+
+O objetivo geral deste trabalho é desenvolver e avaliar uma plataforma que
+utilize LLMs existentes para interpretar requisitos em linguagem natural e
+gerar workflows RPA executáveis em aplicações web. De forma específica,
+buscou-se: (i) definir um modelo estruturado para representar ações e
+etapas de um workflow RPA; (ii) integrar um LLM existente via API para
+converter requisitos em linguagem natural em workflows estruturados; (iii)
+desenvolver um mecanismo de validação capaz de impedir ou rejeitar ações não
+suportadas pela plataforma; (iv) implementar um motor de execução de RPA
+para aplicações web utilizando Playwright; (v) registrar informações de
+execução (sucesso, falhas, duração, etapas); (vi) construir cenários de
+teste com diferentes níveis de complexidade; e (vii) avaliar a solução por
+métricas de taxa de sucesso, aderência aos requisitos, tempo de geração,
+erros e necessidade de intervenção humana.
+
+Este artigo está organizado em seis seções, incluindo esta introdução. A
+Seção 2 apresenta o referencial teórico, abordando os conceitos e os
+desafios de RPA, o uso de LLMs na modelagem e na geração de processos e os
+trabalhos relacionados à geração de automações a partir de linguagem
+natural. A Seção 3 descreve a metodologia, detalhando a arquitetura da
+plataforma desenvolvida, os dois modos de geração comparados, o mecanismo
+de validação, o motor de execução baseado em Playwright e o ambiente
+experimental controlado. A Seção 4 apresenta os resultados obtidos com a
+execução dos cenários de teste nos modos \texttt{constrained} e
+\texttt{free}. A Seção 5 discute esses resultados à luz do referencial
+teórico. Por fim, a Seção 6 apresenta as considerações finais, retomando o
+problema de pesquisa e a hipótese que orientaram o trabalho.
+
+\section{Referencial teórico}
+
+\subsection{Automação Robótica de Processos: definição, critérios de seleção e limitações}
+
+Robotic Process Automation (RPA) carece, até hoje, de uma definição
+unânime na literatura. Ao revisar 63 publicações sobre o tema,
+\citeonline{wewerka2020} identificam que a maioria das definições
+converge para dois eixos: RPA é uma solução baseada em software --- um
+``robô'' ou ``assistente virtual'' --- que \textit{imita o comportamento
+humano} ao interagir com sistemas já existentes. A essa base, somam-se
+três características recorrentes do processo automatizado: natureza
+\textbf{baseada em regras}, consumo de \textbf{dados estruturados} e foco
+em \textbf{tarefas rotineiras}. A definição formalizada pelo IEEE em 2017
+(apud \citeonline{wewerka2020}) acrescenta ainda a \textbf{não
+invasividade} --- a automação opera sobre a interface de sistemas já
+existentes, sem alterar sua lógica de negócio --- e a exigência de que
+exceções sejam tratadas por um humano, aspecto que nenhuma outra
+definição revisada contempla explicitamente.
+
+Essas características também demarcam a fronteira entre RPA e tecnologias
+correlatas. Em comparação à Automação Inteligente/Cognitiva, RPA opera
+sobre dados estruturados e decisões baseadas em regras, produzindo um
+resultado determinístico; já a automação inteligente lida com dados não
+estruturados e decisões baseadas em conhecimento ou experiência,
+produzindo resultados probabilísticos \cite{wewerka2020}. Frente à
+Business Process Management (BPM), a diferença é de escopo: BPM
+reengenheira o processo para otimizá-lo (muda o \textit{como} o trabalho
+é feito), enquanto RPA automatiza o processo \textit{como ele já existe}
+(muda apenas o \textit{onde} o trabalho é feito), consistindo numa
+automação leve, não invasiva, sobreposta aos sistemas de registro
+\cite{wewerka2020}.
+
+A literatura também converge sobre quais processos são adequados à
+automação por RPA. \citeonline{wewerka2020} sintetizam os critérios mais
+citados: repetitividade (alto volume de execuções), caráter baseado em
+regras (processo padronizado, ambiente estável, exceções limitadas),
+esforço manual elevado, baixa complexidade de implementação e entradas e
+saídas digitais e estruturadas. Esses critérios orientam diretamente o
+desenho experimental deste trabalho: os dezoito cenários de teste
+descritos na Seção 3 foram deliberadamente construídos em três níveis de
+complexidade crescente --- do fluxo linear ao encadeamento de múltiplas
+estruturas de controle --- justamente para observar em que ponto desse
+espectro a geração automatizada por LLM deixa de produzir workflows
+válidos e aderentes.
+
+Apesar dos benefícios documentados --- ganhos de velocidade,
+disponibilidade e conformidade \cite{wewerka2020} ---, a própria natureza
+de RPA concentra sua principal limitação na etapa de construção da
+automação: scripts são tipicamente desenvolvidos manualmente e exigem
+manutenção constante, sendo frágeis a mudanças na interface do sistema-alvo
+\cite{chen2026}. É exatamente essa tensão --- entre a eficiência de
+execução de um script fixo e o custo e a fragilidade de produzi-lo e
+mantê-lo manualmente --- que motiva a investigação, nas duas próximas
+subseções, do uso de LLMs para gerar a lógica da automação a partir de
+linguagem natural.
+
+\subsection{Modelos de linguagem de grande escala na geração de modelos estruturados de processo}
+
+Em um contexto mais amplo que o de RPA, a Business Process Modeling (BPM)
+enfrenta um problema estrutural semelhante: derivar modelos de processo
+(na notação BPMN) a partir de descrições textuais é uma atividade
+trabalhosa, inconsistente e propensa a omissões quando feita manualmente
+\cite{bettencourt2026}. Ao revisar sistematicamente 41 publicações sobre
+transformação de linguagem natural em BPMN, \citeonline{bettencourt2026}
+mostram que, diferentemente de pipelines de PLN tradicionais baseados em
+regras linguísticas pré-definidas, LLMs interpretam o texto a partir de
+representações internas aprendidas, permitindo extrair e formalizar
+informação de processo sem regras manualmente codificadas. Esse papel do
+LLM no pipeline costuma ser multifacetado --- extração de informação,
+geração estruturada, modelagem intermediária e refinamento iterativo ---,
+mas raramente se resume a produzir o artefato final diretamente: o LLM
+tipicamente produz uma \textbf{representação intermediária estruturada}
+(um modelo formal, uma DSL, um \textit{schema} JSON ou um gabarito de
+código), que então é validada, interpretada programaticamente ou
+convertida deterministicamente no artefato alvo \cite{bettencourt2026}.
+Esse achado é o principal alicerce teórico da arquitetura adotada neste
+trabalho: o workflow RPA gerado pelo LLM nunca é executado diretamente,
+mas sempre tratado como uma representação intermediária sujeita a um
+validador determinístico antes de alcançar o motor de execução (Seção
+3.4).
+
+A forma como esse LLM é instruído também é documentada de modo
+consistente na literatura. \citeonline{bettencourt2026} descrevem uma
+estrutura de \textit{prompt engineering} --- proposta por Neuberger et
+al. (2025 apud \citeonline{bettencourt2026}) --- organizada em três
+componentes: \textbf{contexto} (o objetivo geral da tarefa), \textbf{
+descrição da tarefa} (quais elementos extrair e quais restrições
+semânticas ou sintáticas seguir) e \textbf{restrições} (exigências formais
+de saída, como um \textit{schema} JSON válido). Essa mesma tripartição é
+reconhecível na construção do prompt de sistema deste trabalho
+(\texttt{buildSystemPrompt}, Seção 3.2): o contexto fixa o papel do
+modelo como tradutor de linguagem natural para workflow estruturado; a
+descrição da tarefa enumera as nove ações suportadas e suas restrições
+sintáticas; e as restrições impõem o domínio de navegação permitido e os
+\textit{placeholders} de credencial autorizados. Outras técnicas de
+instrução documentadas --- aprendizado em contexto por exemplos,
+injeção de conhecimento estrutural e \textit{Retrieval-Augmented
+Generation} (RAG) --- não são empregadas neste trabalho, o que também é
+uma decisão deliberada de escopo: o comparativo central aqui não é entre
+diferentes técnicas de instrução, mas entre a presença ou a ausência de
+uma restrição estrutural formal (\textit{schema}) no momento da geração
+--- exatamente a distinção que separa, na literatura revisada, os
+métodos baseados em representações formais (como POWL, representação
+baseada em redes de Petri empregada pelo ProMoAI \cite{kourani2024promoai})
+dos métodos que delegam a validade da saída inteiramente ao julgamento do
+modelo.
+
+Essa distinção --- restringir estruturalmente a geração versus deixá-la
+livre e validar depois --- não é exclusiva do domínio de modelagem de
+processo: é também estudada na literatura geral sobre geração estruturada
+em LLMs. \citeonline{tam2024} comparam três níveis de restrição do formato de saída (decodificação restrita em modo JSON, instrução textual de formatação e conversão de texto livre para formato estruturado) contra geração sem restrição de formato, em cinco LLMs e em tarefas de raciocínio e de classificação. Os autores constatam que, em tarefas de raciocínio, a
+restrição degrada o desempenho de forma gradual --- quanto mais rígida a
+restrição, maior a queda ---, por comprimir o espaço de deliberação do
+modelo e impor uma ordem de geração que suprime o raciocínio implícito
+que ele realizaria em texto livre; em tarefas de classificação, o efeito
+se inverte, pois o \textit{schema} reduz erros ao restringir o espaço de
+respostas possíveis. Entre os modelos testados, o Gemini --- em versão anterior à empregada neste trabalho --- foi o menos sensível à instrução textual de formatação em uma tarefa de raciocínio, mas não ficou imune à restrição em modo JSON \cite{tam2024}. Cabe notar que os modos deste trabalho não coincidem exatamente com esses níveis: o modo \texttt{constrained} impõe um \textit{schema} formal e o modo \texttt{free} instrui o modelo, por texto, a responder em JSON, com interpretação tolerante; a correspondência com \citeonline{tam2024} é, portanto, aproximada. Esse resultado --- obtido
+fora do domínio de RPA ou BPM --- estabelece que o efeito de uma
+restrição estrutural formal sobre a qualidade da saída de um LLM depende
+da natureza da tarefa e do modelo utilizado, e é a motivação teórica mais
+direta para o eixo experimental deste trabalho (Seção 3.3).
+
+Um segundo mecanismo recorrente é o \textbf{refinamento iterativo}: no
+framework ProMoAI, um laço de autocorreção captura erros de validação do
+código gerado e os devolve ao LLM como parte do histórico de conversação,
+permitindo múltiplas rodadas de correção antes de aceitar o modelo gerado
+--- distinto de um segundo laço, também presente na ferramenta, em que o
+refinamento é conduzido por \textit{feedback} semântico de um usuário
+humano, não por erro de validação \cite{kourani2024promoai}. A
+arquitetura deste trabalho diverge deliberadamente do primeiro padrão: a
+validação é de \textit{passagem única} --- um workflow reprovado é
+descartado e registrado como inválido, sem retroalimentação automática ao
+LLM --- o que simplifica a comparação experimental entre os modos
+\texttt{constrained} e \texttt{free} (a taxa de validade observada
+reflete a capacidade do LLM na primeira tentativa, não o efeito de
+múltiplas correções), ao custo de uma taxa de sucesso potencialmente
+menor do que a relatada por sistemas com refinamento iterativo.
+
+Por fim, a literatura também documenta limitações relevantes para a
+interpretação dos resultados deste trabalho. Primeiro, a distinção entre
+validade sintática e correção semântica é bem estabelecida: um modelo
+gerado pode respeitar integralmente as regras formais da notação e, ainda
+assim, não capturar o significado pretendido do processo
+\cite{bettencourt2026}. Segundo, há uma preocupação documentada com
+\textbf{reprodutibilidade}: por dependerem de APIs de LLM cujas
+configurações internas evoluem ao longo do tempo --- atualizações de
+modelo, ajustes de parâmetros não documentados ---, resultados
+considerados robustos num dado momento podem se tornar difíceis de
+reproduzir sob condições nominalmente semelhantes
+\cite{bettencourt2026}. Esse é um risco concreto e não apenas teórico
+para este trabalho, que depende de uma API comercial (Gemini) sujeita a
+indisponibilidade temporária e a limites de requisição variáveis, como
+discutido na Seção 3.6. Terceiro, as práticas de avaliação na área
+permanecem fragmentadas entre benchmarks controlados com métricas
+automáticas, avaliação por especialistas sobre descrições heterogêneas, e
+estudos de caso qualitativos centrados no usuário \cite{bettencourt2026}
+--- o que reforça a necessidade de um ambiente experimental próprio e
+controlado (Seção 3.6), já que resultados obtidos sob um regime de
+avaliação não se transferem diretamente para outro.
+
+\subsection{Geração de automações RPA a partir de interações com modelos de linguagem}
+
+\citeonline{yao2023} propõem o ReAct, paradigma em que um agente de LLM
+intercala explicitamente raciocínio e ação em um ciclo de passos
+\textit{Thought-Action-Observation}: a cada iteração, o modelo gera um
+traço de raciocínio em linguagem natural, executa uma ação sobre o
+ambiente e recebe de volta uma observação que realimenta o próximo ciclo.
+Aproximando essa discussão do domínio específico de RPA para aplicações
+web, \citeonline{chen2026} formalizam a mesma tensão que motiva a
+Introdução deste trabalho: agentes nesse estilo ReAct --- que observam a
+tela, raciocinam e decidem a próxima ação a cada passo --- alcançam alta
+flexibilidade, mas a um custo de token e tempo proibitivo quando a mesma
+tarefa precisa ser repetida; já o RPA tradicional é eficiente em tempo de
+execução, porém exige esforço manual significativo para construir e
+manter, sendo frágil a mudanças de \textit{layout} da interface. A
+proposta dos autores, AutoRPA, ataca exatamente essa lacuna
+intermediária: um agente \textit{tradutor} converte, passo a passo, as
+ações originalmente ``codificadas de forma rígida'' pelo agente ReAct
+(índices de elemento ou coordenadas absolutas de tela, como
+\texttt{click(index=2)}) em ações ``codificadas de forma flexível'',
+localizando o elemento-alvo por atributos semânticos --- texto visível,
+papel, descrição de conteúdo --- em vez de posição ou índice
+\cite{chen2026}.
+
+Esse mecanismo de tradução é o ponto de contato mais direto entre a
+literatura revisada e uma decisão arquitetural central deste trabalho.
+Assim como o agente tradutor de \citeonline{chen2026} impede que o
+agente LLM amarre a automação a um índice ou a uma posição de tela ---
+precisamente o tipo de referência que se rompe ao menor ajuste de
+\textit{layout} ---, o validador deste trabalho proíbe que o LLM gere
+seletores CSS ou XPath, exigindo que todo alvo de interação seja descrito
+semanticamente (por rótulo, papel, texto visível, \textit{placeholder}
+ou identificador de teste), que são então mapeados para os métodos de
+localização semântica do Playwright (Seção 3.3). Em ambos os casos, a
+aposta é a mesma: seletores semânticos tendem a sobreviver a mudanças
+estruturais da interface que quebrariam seletores posicionais, ainda que,
+como a execução experimental deste trabalho evidenciou, a correspondência
+semântica não seja trivial --- o próprio texto gerado pelo LLM pode
+divergir lexicalmente (variação de hífen, maiúsculas ou acentuação) do
+texto literal renderizado pela aplicação-alvo, exigindo um mecanismo de
+casamento tolerante a essas variações.
+
+\citeonline{chen2026} reportam ainda uma \textbf{estratégia de reparo
+híbrida}: ao falhar a execução de um código gerado, um agente analisador
+localiza o ponto de interrupção e aciona o agente ReAct para retomar a
+exploração a partir dali, produzindo uma demonstração corretiva que
+realimenta a geração do código. Combinada a uma geração aumentada por
+recuperação de trajetórias anteriores (RAG), essa estratégia permite que
+o AutoRPA reduza o consumo de tokens entre 82\% e 96\% frente a um agente
+ReAct puro, mantendo ou superando sua taxa de sucesso em três ambientes
+de GUI distintos (AndroidWorld, WebArena e MiniWoB++)
+\cite{chen2026}. O estudo de caso dos autores sobre o jogo da velha
+ilustra de forma particularmente clara por que esse ganho de robustez
+importa: o código gerado por um método concorrente de aprendizado de
+habilidade (AdaPlanner) fixa uma sequência estática de três jogadas e
+falha assim que o oponente desvia do roteiro previsto, ao passo que o
+código produzido por AutoRPA implementa uma fila de prioridades (vencer,
+bloquear, ocupar o centro, ocupar um canto, ocupar uma borda) reavaliada
+a cada rodada, generalizando para qualquer sequência de jogadas do
+oponente \cite{chen2026}. O paralelo com este trabalho é direto: workflows
+gerados sem validação estrutural tendem a reproduzir esse mesmo padrão de
+fragilidade --- uma sequência fixa de passos que presume um único
+caminho de execução ---, o que reforça a escolha, descrita na Seção 3,
+de submeter toda saída do LLM a um validador determinístico antes de
+autorizar sua execução, independentemente do modo de geração empregado.
+
+Em síntese, a literatura revisada converge para um mesmo princípio arquitetural em domínios distintos --- RPA tradicional, geração de modelos BPMN, automação de GUI assistida por LLM e geração estruturada em LLMs: a confiabilidade de um sistema que usa um LLM para produzir uma automação não decorre da capacidade do modelo em si, mas da existência de uma camada determinística entre a geração e a execução, capaz de rejeitar saídas inválidas e de ancorar a interação a atributos semânticos robustos da interface. O estudo mais próximo do eixo experimental deste trabalho é o de \citeonline{tam2024}, que compara níveis de restrição do formato de saída, mas em tarefas gerais de raciocínio e de classificação, e não na geração de automações. Nenhum dos trabalhos revisados compara o efeito de restringir a geração por um \textit{schema} formal (o eixo \texttt{constrained} versus \texttt{free} central a este trabalho) especificamente no domínio de RPA para aplicações web, avaliado por meio de um catálogo de cenários controlado e reprodutível --- a lacuna que a Metodologia descrita a seguir busca preencher.
+
+\section{Metodologia}
+
+Trata-se de uma pesquisa aplicada, de natureza experimental, conduzida por
+meio do desenvolvimento de uma plataforma e da execução controlada de
+cenários de teste. O objetivo não é apenas verificar se a geração de
+workflows por linguagem natural é tecnicamente possível --- o que já é
+demonstrado por soluções industriais como o Copilot do Power Automate e
+por trabalhos como o AutoRPA \cite{microsoftcopilot2026, chen2026} --- mas
+avaliar sistematicamente uma arquitetura específica: um formato
+intermediário validado deterministicamente entre a saída do LLM e a
+execução real, e o efeito de restringir ou não essa saída por um schema
+formal.
+
+\subsection{Arquitetura da plataforma}
+
+A plataforma é composta por dois componentes desacoplados, que se
+comunicam exclusivamente por meio de uma API HTTP: um front-end para
+cadastro de automações e visualização de gerações, execuções e métricas; e
+um back-end responsável por três funções centrais --- interpretar a
+descrição em linguagem natural por meio de um LLM, validar a saída
+produzida e executá-la de fato em um navegador controlado.
+
+Internamente, o back-end é organizado em módulos com responsabilidades
+isoladas: um módulo de esquema, responsável apenas pela forma dos dados e
+pelas regras de validação; um módulo de planejamento, responsável somente
+pela comunicação com o LLM; um motor de execução, responsável por
+interpretar um workflow validado e delegar cada ação a um manipulador
+específico; e uma camada de abstração sobre o mecanismo de automação de
+navegador, que permite substituir a implementação real por uma
+implementação simulada em testes. Essa separação permite, por exemplo,
+trocar o provedor de LLM sem alterar o motor de execução, e testar o motor
+de execução sem depender de um navegador real.
+
+\subsection{Representação intermediária do workflow}
+
+O artefato central produzido pelo LLM não é código executável diretamente,
+mas um workflow estruturado, representado como uma lista ordenada de
+ações. Foram definidos nove tipos de ação (\texttt{navigate}, \texttt{click},
+\texttt{fill}, \texttt{select}, \texttt{waitFor}, \texttt{extract},
+\texttt{forEach}, \texttt{if} e \texttt{download}), cada um com um
+conjunto fixo de campos permitidos. As ações \texttt{forEach} e \texttt{if}
+admitem sub-passos aninhados, com profundidade máxima limitada, para
+representar iteração e decisão condicional sem exigir uma estrutura de
+controle turing-completa.
+
+Uma decisão arquitetural central é que o LLM nunca é autorizado a gerar
+seletores de interface na forma de CSS ou XPath. Todo alvo de interação é
+descrito de forma semântica --- por rótulo, papel (\textit{role}), texto
+visível, \textit{placeholder} ou identificador de teste ---, o que é
+mapeado diretamente para os métodos de localização semântica do
+Playwright. Essa escolha tem por objetivo reduzir a fragilidade da
+automação frente a mudanças estruturais da interface, e concentrar a
+maior parte dos erros de geração em uma única categoria (erro de seleção),
+facilitando sua análise.
+
+\subsection{Modos de geração comparados}
+
+O eixo experimental central deste trabalho é a comparação entre dois
+modos de geração do workflow a partir da mesma descrição em linguagem
+natural:
+
+\begin{description}
+\item[Modo \texttt{constrained}] --- a chamada ao LLM é acompanhada de um
+schema formal (derivado da própria definição das ações), que restringe
+estruturalmente o que o modelo pode produzir como saída.
+\item[Modo \texttt{free}] --- a chamada ao LLM não impõe restrição
+estrutural; o modelo é instruído, por meio do prompt, a responder apenas
+com um objeto JSON, e a saída é interpretada de forma tolerante.
+\end{description}
+
+Em ambos os modos, a saída --- estruturalmente restrita ou não --- é
+submetida ao mesmo mecanismo de validação, descrito a seguir. Essa
+simetria é o que permite isolar, nos resultados, o efeito específico da
+restrição estrutural: qualquer diferença observada entre os dois modos não
+decorre de regras de validação distintas, mas exclusivamente da presença
+ou ausência do schema no momento da geração.
+
+\subsection{Mecanismo de validação}
+
+Todo workflow produzido pelo LLM, em qualquer modo, passa por um
+validador determinístico antes de ser considerado apto à execução. A
+validação ocorre em duas camadas: uma camada sintática, que verifica se a
+estrutura do JSON produzido corresponde ao formato definido para cada tipo
+de ação; e uma camada semântica, que aplica regras adicionais não
+capturadas apenas pela forma dos dados --- entre elas, a restrição de que
+URLs de navegação e valores de seletor pertençam ao domínio autorizado
+para aquela automação, a restrição de que valores preenchidos em campos
+somente contenham marcadores de credencial de uma lista permitida (nunca
+texto livre interpretado como segredo), e o limite máximo de profundidade
+de aninhamento para \texttt{forEach} e \texttt{if}.
+
+Um workflow reprovado em qualquer uma das duas camadas é marcado como
+inválido e não é executado; os erros de validação, os tokens consumidos e
+a latência da chamada ao LLM são registrados mesmo nesse caso, por
+constituírem dado experimental relevante para a comparação entre os
+modos.
+
+\subsection{Motor de execução}
+
+Workflows validados são executados por um motor próprio, construído sobre
+o Playwright, em um navegador \textit{headless} isolado por execução. O
+motor percorre os passos do workflow em sequência, interrompendo a
+execução no primeiro passo que falhar, e delega cada ação a um manipulador
+específico responsável por traduzi-la em uma interação real com a página.
+Valores de credencial referenciados por marcadores (como usuário e senha)
+são resolvidos a partir de variáveis de ambiente do próprio motor de
+execução, nunca sendo expostos ao LLM ou persistidos como texto plano. O
+resultado de cada passo --- situação, duração, mensagem de erro quando
+houver, evidência em imagem em caso de falha, e valor eventualmente
+extraído --- é registrado individualmente, permitindo reconstruir
+integralmente o comportamento de uma execução após o fato.
+
+\subsection{Ambiente experimental controlado}
+
+Para garantir a reprodutibilidade dos experimentos, todos os cenários de
+teste têm como alvo uma aplicação web própria e isolada, desenvolvida
+especificamente para este trabalho, executada localmente e não sujeita a
+alterações externas --- ao contrário de um site de terceiros, cuja
+interface poderia mudar entre rodadas de coleta e invalidar a comparação.
+
+Foi definido um catálogo fixo de dezoito cenários de teste, distribuídos
+igualmente em três níveis de complexidade: simples (fluxo linear de
+navegação, preenchimento, extração e exportação), intermediário
+(acrescenta filtro ou paginação e uma estrutura de controle) e complexo
+(combina múltiplas estruturas de controle e estágios). Um dos cenários do
+nível complexo foi deliberadamente definido como não representável pela
+plataforma --- uma forma de iteração aninhada que a aplicação-alvo não
+expõe --- com o objetivo específico de observar o comportamento de cada
+modo de geração diante de um requisito impossível de satisfazer; por essa
+razão, esse cenário é analisado separadamente e não é contabilizado no
+cálculo da taxa de sucesso geral.
+
+Cada um dos dezoito cenários é executado nos dois modos de geração, com
+três repetições por combinação cenário-modo, número escolhido como
+compromisso entre mitigar a variabilidade inerente à geração por LLM e
+manter viável o custo e o tempo de coleta em um trabalho de conclusão de
+curso. Isso totaliza 108 ensaios por rodada completa de coleta
+($18 \times 2 \times 3$). Para cada ensaio, são registrados: validade sintática e semântica
+do workflow gerado; sucesso ou falha da execução; aderência do workflow
+executado aos requisitos do cenário, avaliada por um critério
+determinístico que verifica a presença das ações obrigatórias, o
+cumprimento de um limite de passos e a correspondência dos valores
+extraídos com os valores esperados; tempo de geração; tempo de execução;
+tipos de erro observados; e consumo de tokens. A única métrica não
+extraída automaticamente é a necessidade de intervenção humana, registrada
+manualmente durante a revisão dos casos em que o workflow gerado exigiu
+correção para se tornar utilizável.
+
+Como o experimento depende de uma API comercial de LLM (Gemini), sujeita a
+indisponibilidade temporária e a limites de requisição diários do nível
+gratuito, a coleta completa dos 108 ensaios não foi viável em uma única
+sessão, sendo distribuída em seis dias distintos (uma combinação
+modo-repetição por dia). Além disso, nem toda chamada à API retorna uma
+resposta de geração válida ou inválida: em alguns casos, a própria
+infraestrutura da API falha (erros HTTP 502/503), antes que qualquer
+geração seja produzida. Esse tipo de falha é tratado como ruído de
+coleta, e não como resultado experimental: todo ensaio cuja chamada ao
+LLM termina em erro de infraestrutura é excluído do cálculo de qualquer
+métrica de geração, execução ou aderência, mas tem sua ocorrência
+registrada separadamente, por constituir, em si, um dado relevante sobre
+a confiabilidade de uma arquitetura que depende de uma API gerenciada de
+terceiros (Seção 5.5).
+
+\section{Resultados}
+
+O catálogo de dezoito cenários, executado nos dois modos de geração com
+três repetições por combinação cenário-modo (Seção 3.6), totaliza 108
+ensaios disparados ($18 \times 2 \times 3$). Como discutido anteriormente, a
+coleta esteve sujeita a falhas de infraestrutura externas à plataforma
+--- respostas HTTP 502/503 da API do Gemini, concentradas em dias
+específicos da coleta --- que não constituem falha de geração nem de
+execução, e por isso são tratadas como ruído de coleta: todo ensaio em
+que a chamada ao LLM retornou um erro de infraestrutura é descartado
+antes do cálculo de qualquer métrica, mas registrado separadamente. Dos
+108 ensaios disparados, 26 (24,07\%) foram excluídos por esse motivo,
+restando 82 ensaios (75,93\%) efetivamente analisados. A Tabela 1 detalha
+essa exclusão por modo e por nível de complexidade.
+
+\begin{table}[htb]
+\caption{Ensaios disparados, excluídos por erro de infraestrutura e utilizados na análise}
+\label{tab:infra}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Recorte & Disparados & Excluídos (infra) & \% excluído & Utilizados \\
+\midrule
+Geral & 108 & 26 & 24,07\% & 82 \\
+\quad constrained & 54 & 15 & 27,78\% & 39 \\
+\quad free & 54 & 11 & 20,37\% & 43 \\
+\quad simples & 36 & 8 & 22,22\% & 28 \\
+\quad intermediário & 36 & 9 & 25,00\% & 27 \\
+\quad complexo & 36 & 9 & 25,00\% & 27 \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+A distribuição das exclusões é razoavelmente equilibrada entre os três
+níveis de complexidade (entre 22,22\% e 25,00\%), o que indica que a
+instabilidade da API não afetou desproporcionalmente nenhum nível
+específico. Já entre os modos, o modo \texttt{constrained} perdeu
+proporcionalmente mais ensaios (27,78\%) do que o modo \texttt{free}
+(20,37\%); essa diferença é relevante para a interpretação dos resultados
+a seguir, pois reduz ligeiramente o tamanho da amostra disponível para o
+modo \texttt{constrained} (n=39) em relação ao modo \texttt{free} (n=43),
+sem no entanto comprometer a comparabilidade geral, já que a diferença
+não tem relação com o desempenho do modo em si --- decorre apenas de em
+qual dia da coleta cada combinação cenário-modo caiu.
+
+\subsection{Resultados agregados gerais}
+
+A Tabela 2 apresenta os resultados agregados sobre os 82 ensaios
+utilizáveis, sem distinção de modo ou nível.
+
+\begin{table}[htb]
+\caption{Resultados agregados gerais (n=82)}
+\label{tab:geral}
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Métrica & Valor \\
+\midrule
+Validade de geração (sintática + semântica) & 100,00\% \\
+Taxa de sucesso de execução & 19,51\% \\
+Taxa de aderência aos requisitos & 19,51\% \\
+Latência média de geração & 4901~ms \\
+Latência mediana de geração & 3806~ms \\
+Tokens de saída (média) & 474 \\
+Duração média de execução & 4089~ms \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+O primeiro resultado a destacar é que a validade estrutural do workflow
+gerado --- isto é, aprovação nas duas camadas do validador determinístico
+descrito na Seção 3.4 --- foi de 100,00\% em todos os 82 ensaios
+utilizáveis, independentemente do modo de geração. Nenhum workflow
+produzido pelo LLM, em nenhum dos dois modos, foi reprovado pelo
+validador. Esse resultado é discutido em detalhe na Seção 5, mas já se
+pode observar aqui a primeira implicação direta: a diferença entre os
+modos de geração --- se houver --- não pode ser explicada por diferença
+na taxa de validade, uma vez que ambos atingiram o máximo possível nessa
+métrica. Qualquer variação observada nas taxas de sucesso de execução e
+de aderência decorre necessariamente de diferenças na qualidade
+\textit{semântica} do workflow gerado --- isto é, se os seletores,
+valores e sequência de ações escolhidos pelo LLM de fato correspondem à
+interface real da aplicação-alvo --- e não da sua validade formal.
+
+A segunda observação é a lacuna acentuada entre validade de geração
+(100,00\%) e sucesso de execução (19,51\%). Essa diferença de quase 80
+pontos percentuais é, em si, um resultado relevante: mostra que, para
+este domínio e nesta arquitetura, a validação determinística é uma
+condição necessária, mas claramente insuficiente, para garantir que o
+workflow gerado funcione de fato contra a aplicação real. A Seção 4.5 detalha os tipos de erro que compõem essa lacuna.
+
+Por fim, nota-se que a taxa de sucesso de execução (19,51\%) e a taxa de aderência (19,51\%) coincidem no agregado geral --- 16 ensaios em cada métrica ---, mas não se trata dos mesmos ensaios. Ao desagregar por nível de complexidade (Seção 4.3), o nível intermediário tem 5 execuções bem-sucedidas e apenas 1 ensaio aderente, e o complexo, o inverso (1 e 5): a coincidência do total é um efeito da agregação, e não uma equivalência estrutural entre as duas métricas.
+
+\subsection{Comparação entre os modos de geração}
+
+O eixo experimental central deste trabalho é a comparação entre os modos
+\texttt{constrained} e \texttt{free}. A Tabela 3 apresenta os resultados
+agregados para cada modo.
+
+\begin{table}[htb]
+\caption{Resultados agregados por modo de geração}
+\label{tab:modo}
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+Métrica & constrained (n=39) & free (n=43) \\
+\midrule
+Validade de geração & 100,00\% & 100,00\% \\
+Taxa de sucesso de execução & 17,95\% & 20,93\% \\
+Taxa de aderência & 17,95\% & 20,93\% \\
+Latência média & 4210~ms & 5528~ms \\
+Latência mediana & 3396~ms & 4303~ms \\
+Tokens de saída (média) & 407 & 534 \\
+Duração média de execução & 4253~ms & 3941~ms \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+Contrariamente à expectativa inicial de que restringir estruturalmente a
+saída do LLM por meio de um schema formal (modo \texttt{constrained})
+produziria workflows mais confiáveis, o modo \texttt{free} apresentou
+taxa de sucesso de execução e taxa de aderência \emph{ligeiramente
+superiores} às do modo \texttt{constrained} (20,93\% contra 17,95\% em
+ambas as métricas, uma diferença de cerca de 3 pontos percentuais). Dado
+que os dois modos atingiram validade de geração idêntica (100,00\%), essa
+diferença não pode ser atribuída a uma vantagem do schema formal em
+produzir saída estruturalmente mais correta --- ela se origina
+inteiramente na camada de execução, isto é, na correspondência entre os
+seletores e valores escolhidos pelo LLM e a interface real da
+aplicação-alvo.
+
+Essa diferença, no entanto, não é estatisticamente distinguível do acaso: no teste exato de Fisher sobre 7 sucessos em 39 ensaios (\texttt{constrained}) contra 9 em 43 (\texttt{free}), obtém-se $p \approx 0{,}79$. O resultado deve ser lido como ausência de diferença detectável com esta amostra, e não como superioridade do modo \texttt{free}; além disso, o teste trata os ensaios como independentes, o que é apenas uma aproximação, já que as repetições de um mesmo cenário compartilham a mesma descrição.
+
+O modo \texttt{free} também apresentou latência média maior (5528~ms contra 4210~ms) e consumo médio de tokens de saída maior (534 contra
+407). Uma hipótese para essa diferença é que, por não estar restrito a um
+schema formal com campos fixos, o modo \texttt{free} tende a produzir
+descrições mais verbosas para os mesmos passos --- por exemplo, repetindo
+contexto em campos de texto livre que, no modo \texttt{constrained},
+seriam preenchidos por um valor enumerado mais curto. Essa hipótese é
+consistente com a distribuição dos tipos de erro por modo, apresentada na
+Tabela 4.
+
+\begin{table}[htb]
+\caption{Tipos de erro de execução, por modo de geração}
+\label{tab:erros-modo}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Tipo de erro & constrained & free & Total \\
+\midrule
+SelectorNotFoundError & 21 & 12 & 33 \\
+TimeoutError & 11 & 22 & 33 \\
+ForEachIterationFailed & 1 & 5 & 6 \\
+IfBranchFailed & 0 & 2 & 2 \\
+\midrule
+Total de ocorrências & 33 & 41 & 74 \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados. O total de
+ocorrências pode superar o número de ensaios com falha, pois uma mesma execução pode registrar mais de um
+tipo de erro quando a falha ocorre dentro de um passo aninhado (\texttt{forEach} ou \texttt{if}): o erro do
+passo interno e o erro do passo de controle que o envolve são registrados separadamente.}
+\end{table}
+
+A distribuição dos erros por modo reforça um padrão qualitativo
+observado durante a inspeção manual dos workflows gerados: no modo
+\texttt{constrained}, o erro predominante é \texttt{SelectorNotFoundError}
+(21 das 33 ocorrências, 63,6\%), frequentemente associado a casos em que
+o LLM produziu um seletor por \textit{placeholder} para um campo de
+formulário da aplicação-alvo que expõe apenas um rótulo (\texttt{label})
+visível, sem atributo de \textit{placeholder} correspondente --- um viés
+de seleção que se repete de forma consistente entre ensaios distintos
+desse modo, discutido com mais profundidade na Seção 5. Já no modo
+\texttt{free}, o erro predominante é \texttt{TimeoutError} (22 das 41
+ocorrências, 53,7\%), e os dois tipos de erro associados a estruturas de
+controle aninhadas (\texttt{ForEachIterationFailed} e
+\texttt{IfBranchFailed}) ocorrem quase exclusivamente nesse modo (7 das 8
+ocorrências combinadas). Isso sugere que a ausência de restrição
+estrutural não torna o modo \texttt{free} mais propenso a gerar workflows
+sintaticamente incorretos --- a validade de geração permanece em
+100,00\% --- mas pode torná-lo mais propenso a gerar estruturas de
+controle (iteração, decisão condicional) que falham na execução real
+contra a aplicação-alvo.
+
+\subsection{Resultados por nível de complexidade}
+
+A Tabela 5 apresenta os resultados agregados por nível de complexidade do
+cenário, independentemente do modo de geração.
+
+\begin{table}[htb]
+\caption{Resultados agregados por nível de complexidade}
+\label{tab:nivel}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Métrica & simples (n=28) & intermediário (n=27) & complexo (n=27) \\
+\midrule
+Validade de geração & 100,00\% & 100,00\% & 100,00\% \\
+Taxa de sucesso de execução & 35,71\% & 18,52\% & 3,70\% \\
+Taxa de aderência & 35,71\% & 3,70\% & 18,52\% \\
+Latência média & 4529~ms & 4342~ms & 5846~ms \\
+Tokens de saída (média) & 379 & 467 & 579 \\
+Duração média de execução & 3415~ms & 4346~ms & 4532~ms \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+Como esperado, a taxa de sucesso de execução decresce monotonicamente com
+o nível de complexidade (35,71\% $\rightarrow$ 18,52\% $\rightarrow$
+3,70\%), e o consumo médio de tokens de saída cresce na mesma direção
+(379 $\rightarrow$ 467 $\rightarrow$ 579), o que é consistente com
+cenários mais complexos exigirem workflows com mais passos.
+
+O resultado mais chamativo desta tabela, entretanto, é a \emph{inversão}
+entre taxa de sucesso de execução e taxa de aderência nos níveis
+intermediário e complexo --- um padrão que não aparece no nível simples,
+onde as duas métricas coincidem (35,71\% em ambas). No nível
+intermediário, a taxa de sucesso de execução (18,52\%) é bem superior à
+taxa de aderência (3,70\%): a maior parte dos workflows que terminou a
+execução sem erro de automação ainda assim não atendeu integralmente aos
+requisitos do cenário --- por exemplo, por não incluir uma ação
+obrigatória, por extrair um valor diferente do esperado, ou por
+ultrapassar o limite de passos definido no gabarito do cenário (Seção
+3.6). Já no nível complexo ocorre o inverso: a taxa de aderência
+(18,52\%) supera a taxa de sucesso de execução (3,70\%), efeito explicado
+em parte pela presença, nesse nível, do cenário deliberadamente não
+representável pela plataforma (Seção 3.6, cenário
+\texttt{complexo-04-paginas-e-linhas}), para o qual \texttt{expectExecutionSuccess}
+é \texttt{false}: um workflow pode ser considerado aderente a esse
+cenário --- por reconhecer corretamente a limitação e não produzir uma
+estrutura de controle inválida --- sem que isso dependa de uma execução
+bem-sucedida.
+
+Essa inversão é, do ponto de vista metodológico, um argumento a favor de
+medir separadamente sucesso de execução e aderência aos requisitos, em
+vez de tratar a execução sem erro como \textit{proxy} suficiente de
+corretude: workflows "que rodam" e workflows "que atendem ao que foi
+pedido" são, à medida que a complexidade do cenário aumenta,
+progressivamente menos a mesma coisa.
+
+\subsection{Interação entre nível de complexidade e modo de geração}
+
+A Tabela 6 cruza os dois eixos anteriores, apresentando os resultados
+para cada uma das seis combinações nível $\times$ modo.
+
+\begin{table}[htb]
+\caption{Resultados por nível de complexidade e modo de geração}
+\label{tab:nivelmodo}
+\centering
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Nível & Modo & n & Exec.\ sucesso & Aderência & Latência média \\
+\midrule
+simples & constrained & 14 & 35,71\% & 35,71\% & 4243~ms \\
+simples & free & 14 & 35,71\% & 35,71\% & 4816~ms \\
+intermediário & constrained & 12 & 8,33\% & 0,00\% & 4293~ms \\
+intermediário & free & 15 & 26,67\% & 6,67\% & 4381~ms \\
+complexo & constrained & 13 & 7,69\% & 15,38\% & 4099~ms \\
+complexo & free & 14 & 0,00\% & 21,43\% & 7468~ms \\
+\bottomrule
+\end{tabular}
+\\[0.3em]
+{\footnotesize Fonte: elaborado pelo autor (2026), a partir dos dados experimentais coletados.}
+\end{table}
+
+Três observações se destacam no cruzamento. Primeiro, no nível simples,
+os dois modos produzem resultados idênticos em sucesso de execução e
+aderência (35,71\% em ambos, para ambos os modos), o que sugere que,
+para requisitos lineares e de poucos passos, a presença ou ausência de um
+schema formal não tem efeito mensurável sobre a qualidade do workflow
+gerado --- a tarefa é simples o suficiente para que o LLM a execute
+corretamente (ou incorretamente) de forma independente do modo.
+
+Segundo, no nível intermediário, o modo \texttt{free} teve taxa de
+sucesso de execução mais de três vezes maior que o modo
+\texttt{constrained} (26,67\% contra 8,33\%), mas ambos os modos
+mantiveram taxa de aderência próxima de zero (6,67\% e 0,00\%,
+respectivamente). Isso reforça, em nível mais granular, o achado da
+Seção 4.3: no nível intermediário, "executar sem erro" e "atender ao
+requisito" são, na prática, quase desacoplados, independentemente do
+modo de geração.
+
+Terceiro, no nível complexo, os dois modos se invertem: o modo
+\texttt{constrained} teve sucesso de execução não nulo (7,69\%, contra
+0,00\% do modo \texttt{free}), mas aderência inferior à do modo
+\texttt{free} (15,38\% contra 21,43\%). O modo \texttt{free} também
+apresentou, nesse nível, a maior latência média de todo o experimento
+(7468~ms) e o maior consumo médio de tokens entre as seis combinações
+(647, conforme dado bruto de origem), o que é consistente com a hipótese
+de que, diante de um requisito mais exigente e sem a restrição estrutural
+do schema, o modo \texttt{free} tende a produzir saídas mais longas e
+mais custosas, sem que isso se traduza necessariamente em maior taxa de
+sucesso de execução.
+
+\subsection{Tipos de erro de execução}
+
+Ao todo, foram registradas 74 ocorrências de erro de execução nos 66
+ensaios que não obtiveram sucesso de execução (82 ensaios executados menos
+16 com sucesso), distribuídas em quatro tipos: \texttt{SelectorNotFoundError}
+(33 ocorrências), \texttt{TimeoutError} (33 ocorrências),
+\texttt{ForEachIterationFailed} (6 ocorrências) e \texttt{IfBranchFailed}
+(2 ocorrências). Nenhum erro de validação (sintática ou semântica) foi
+registrado em nenhum ensaio utilizável, reforçando o resultado já
+discutido na Seção 4.1: toda a variabilidade observada nos resultados
+está concentrada na camada de execução, não na camada de geração e
+validação.
+
+A predominância de \texttt{SelectorNotFoundError} e \texttt{TimeoutError}
+--- juntos, 66 das 74 ocorrências (89,2\%) --- é consistente com a decisão
+arquitetural de restringir a seleção de elementos a identificadores
+semânticos (Seção 3.2): quando o LLM escolhe um identificador semântico
+que não corresponde a nenhum elemento real da página (rótulo, texto ou
+\textit{placeholder} inexistente ou levemente diferente do que a
+aplicação-alvo expõe), o motor de execução primeiro aguarda a condição de
+visibilidade do elemento até o limite de tempo configurado --- o que pode
+se manifestar como \texttt{TimeoutError} quando o seletor é
+\emph{quase} correto e o Playwright aguarda uma condição que nunca se
+satisfaz --- e, em outros casos, falha imediatamente ao localizar o
+elemento, manifestando-se como \texttt{SelectorNotFoundError}. Ambos os
+tipos de erro, portanto, têm a mesma causa raiz mais provável: uma
+diferença entre o vocabulário semântico que o LLM assume para a interface
+e o vocabulário semântico que a aplicação-alvo realmente expõe em sua
+marcação HTML --- e não uma falha do motor de execução ou do mecanismo de
+validação, que funcionaram como projetado em todos os 82 ensaios.
+
+\section{Discussão}
+
+\subsection{A restrição estrutural não se traduziu em maior confiabilidade}
+
+O resultado mais direto deste trabalho é também o que mais diverge da
+hipótese inicial: o modo \texttt{constrained} --- em que a chamada ao LLM
+é acompanhada de um \textit{schema} formal que restringe estruturalmente
+a saída --- não produziu workflows mais confiáveis do que o modo
+\texttt{free}, no qual essa restrição está ausente. A taxa de aderência
+observada foi, na verdade, ligeiramente superior no modo \texttt{free}
+(20,93\% contra 17,95\%, diferença não distinguível do acaso, Seção 4.2). À primeira vista, esse resultado
+poderia sugerir que impor um \textit{schema} formal é uma precaução
+desnecessária. A leitura mais precisa, no entanto, é outra: a imposição
+estrutural de fato cumpriu integralmente o papel para o qual foi
+desenhada --- garantir a validade sintática e semântica da saída ---,
+mas esse papel não se estende, nem deveria se estender, à correção do
+\textit{conteúdo} dessa saída. Os dois modos atingiram exatamente a mesma
+validade de geração (100,00\%, Seção 4.1), o que já era esperado: restringir
+a \textit{forma} da resposta por um \textit{schema} formal e restringir
+a \textit{forma} da resposta por instrução textual tolerante, seguida de
+um validador determinístico de passagem única (Seção 3.4), são duas
+estratégias igualmente capazes de produzir uma saída bem-formada quando o
+modelo subjacente já é competente na tarefa, como demonstram os 82 ensaios
+sem nenhuma reprovação pelo validador em qualquer dos dois modos.
+
+A diferença entre os modos está inteiramente na camada de execução --- na
+escolha de \emph{quais} valores, seletores e passos preencher dentro de
+uma estrutura válida ---, e não na camada de geração. Isso é compatível
+com a natureza do \textit{schema} formal empregado neste trabalho: ele
+restringe o conjunto de campos e tipos de ação permitidos, mas não tem
+como restringir a escolha semântica de qual rótulo, texto ou
+\textit{placeholder} corresponde ao elemento correto da interface --- essa
+escolha depende do mesmo raciocínio do modelo sobre a descrição em
+linguagem natural e, presumivelmente, sobre os mesmos dados de
+treinamento, em ambos os modos. Dito de outro modo: o \textit{schema}
+formal restringe onde o LLM pode errar, mas não impede que ele erre.
+
+\subsection{Validade formal como condição necessária, mas insuficiente}
+
+A lacuna de quase 80 pontos percentuais entre validade de geração
+(100,00\%) e sucesso de execução (19,51\%, Seção 4.1) confirma, para o
+domínio específico de RPA web, a distinção bem estabelecida na literatura
+entre validade sintática e correção semântica: um modelo gerado pode
+respeitar integralmente as regras formais da notação e, ainda assim, não
+capturar o significado pretendido do processo \cite{bettencourt2026}. O
+mecanismo de validação determinística adotado neste trabalho (Seção 3.4)
+foi eficaz exatamente na dimensão para a qual foi projetado --- nenhum
+workflow estruturalmente malformado chegou ao motor de execução, em
+nenhum dos 82 ensaios --- mas essa eficácia não se estende, e não poderia
+se estender, à verificação de que o seletor escolhido pelo LLM de fato
+corresponde a um elemento existente na página real. Essa é uma limitação
+estrutural, não uma falha de implementação: um validador puramente
+sintático e baseado em regras de domínio (Seção 3.4) não tem acesso ao
+estado real da aplicação-alvo no momento da validação, apenas ao texto do
+workflow proposto. Fechar essa lacuna exigiria um mecanismo de validação
+\emph{semântica contra o DOM real} --- por exemplo, confirmar a existência
+do seletor antes da execução --- o que está fora do escopo da arquitetura
+de passagem única adotada aqui (Seção 3.4) e é discutido como direção
+futura na Seção 6.
+
+\subsection{Seletores semânticos: robustos a mudanças de \textit{layout}, mas não triviais de produzir}
+
+A decisão arquitetural de proibir seletores posicionais ou baseados em
+CSS/XPath, exigindo que todo alvo de interação seja descrito
+semanticamente (Seção 3.2), segue o mesmo princípio adotado pelo agente
+tradutor do AutoRPA \cite{chen2026}: seletores semânticos tendem a
+sobreviver a mudanças estruturais da interface que romperiam seletores
+posicionais. Os resultados deste trabalho corroboram esse princípio
+apenas parcialmente. Por um lado, nenhum dos 82 ensaios utilizáveis
+falhou por um seletor sintaticamente malformado ou por uma referência
+posicional --- o vocabulário semântico de localização (rótulo, papel,
+texto, \textit{placeholder}, identificador de teste) foi respeitado em
+100,00\% dos casos, confirmando que a restrição é tecnicamente viável de
+impor e de seguir. Por outro lado, a predominância de
+\texttt{SelectorNotFoundError} e \texttt{TimeoutError} entre os erros de
+execução --- juntos, 89,2\% das ocorrências registradas (Seção 4.5) ---
+mostra que a correspondência semântica em si não é trivial: o LLM pode
+escolher um atributo semântico plausível, mas que não corresponde
+exatamente ao que a aplicação-alvo expõe em sua marcação HTML, seja por
+inventar um rótulo inexistente, seja por divergir lexicalmente do texto
+literal renderizado (variação de hífen, maiúsculas ou acentuação). Esse
+achado qualifica, sem contradizer, o princípio defendido por
+\citeonline{chen2026}: um seletor semântico só é robusto a mudanças de
+\textit{layout} depois de corretamente ancorado a um elemento real; a
+tradução de linguagem natural para um identificador semântico \emph{correto}
+continua sendo um problema não resolvido pela simples proibição de
+seletores posicionais.
+
+O caso mais recorrente identificado durante a inspeção manual dos
+workflows do modo \texttt{constrained} --- a escolha de um seletor por
+\textit{placeholder} para um campo de formulário da aplicação-alvo que
+expõe apenas um rótulo (\texttt{label}) visível, sem atributo de
+\textit{placeholder} correspondente (Seção 4.2) --- ilustra bem essa
+qualificação. Esse padrão de erro não decorre de uma falha de validação
+nem de uma limitação do \textit{schema} formal, que permite igualmente
+localização por rótulo, papel, texto ou \textit{placeholder}; decorre de
+um viés do próprio modelo em preferir, para campos de formulário em
+geral, o atributo de localização mais comum em sua distribuição de
+treinamento (\textit{placeholder}), independentemente de qual atributo a
+interface real de fato expõe. Esse é um tipo de erro que nenhuma das
+duas camadas do validador determinístico deste trabalho está posicionada
+para capturar antecipadamente, por não ter acesso ao DOM real no momento
+da validação (Seção 5.2) --- reforçando que a solução para esse problema
+específico está na verificação contra o estado real da aplicação, e não
+em mais uma regra sintática.
+
+\subsection{Execução sem erro não equivale a atender ao requisito}
+
+Um dos achados mais relevantes deste trabalho para a prática de avaliação
+de sistemas de geração de automação é a inversão, observada nos níveis
+intermediário e complexo, entre taxa de sucesso de execução e taxa de
+aderência aos requisitos (Seção 4.3). No nível intermediário, a maioria
+dos workflows que terminou a execução sem erro de automação ainda assim
+não atendeu integralmente ao requisito do cenário --- por omitir uma ação
+obrigatória, extrair um valor diferente do esperado ou exceder o limite
+de passos definido no gabarito. Esse resultado tem implicação direta para
+a própria definição de RPA revisada na Seção 2.1: a literatura caracteriza
+RPA como uma automação de natureza baseada em regras, que produz um
+resultado determinístico e previsível \cite{wewerka2020} --- uma
+caracterização que pressupõe, implicitamente, que um script que executa
+sem erro produz o resultado correto, porque o script foi escrito
+manualmente para fazer exatamente aquilo. Essa pressuposição deixa de se
+sustentar quando a lógica do processo é gerada por um LLM: um workflow
+pode ser sintaticamente válido, executar sem lançar nenhum erro de
+automação, e ainda assim não corresponder ao processo que o
+usuário pretendia descrever. Isso significa que, para sistemas de geração
+de RPA assistida por LLM, "não falhar" não pode ser adotado como critério
+único ou suficiente de avaliação --- uma taxa de sucesso de execução
+isolada, sem uma métrica independente de aderência aos requisitos como a
+empregada neste trabalho (Seção 3.6), superestimaria sistematicamente a
+qualidade real da automação gerada.
+
+\subsection{Reprodutibilidade de API comercial como limitação metodológica concreta}
+
+A literatura sobre geração de modelos de processo por LLM já identifica a
+reprodutibilidade como uma preocupação documentada: por dependerem de
+APIs cujas configurações internas evoluem ao longo do tempo, resultados
+considerados robustos num dado momento podem se tornar difíceis de
+reproduzir sob condições nominalmente semelhantes \cite{bettencourt2026}.
+Este trabalho oferece uma ilustração concreta e tempestiva dessa
+preocupação, em uma escala de tempo muito menor do que a usualmente
+discutida na literatura (meses ou anos entre atualizações de modelo): dos
+108 ensaios disparados ao longo dos seis dias de coleta, 26 (24,07\%)
+foram perdidos por erro de infraestrutura da própria API do Gemini (HTTP
+502/503), um padrão que se repetiu por três dias consecutivos da coleta
+(Seção 3.6). Esse tipo de falha não guarda relação com a qualidade do
+prompt, do \textit{schema} ou do modelo escolhido --- é uma propriedade
+da disponibilidade operacional do serviço gerenciado em um dado momento,
+inteiramente fora do controle do pesquisador.
+
+A implicação metodológica é direta: qualquer pesquisa que dependa de uma
+API comercial de LLM gerenciada por terceiros deve tratar a
+indisponibilidade parcial como um resultado experimental esperado, não
+como uma anomalia a ser escondida ou descartada sem registro. A decisão
+deste trabalho de registrar todo erro de infraestrutura separadamente, e
+de excluí-lo do cálculo das métricas de geração, execução e aderência em
+vez de contabilizá-lo como falha de geração (Seção 3.6), foi o que
+permitiu isolar esse ruído de coleta da variável de interesse real --- o
+efeito do modo de geração. Sem essa separação, a taxa de sucesso do modo
+\texttt{constrained} apareceria artificialmente mais baixa nos dias em
+que a instabilidade da API foi maior (Seção 4, Tabela 1), por motivos que
+nada têm a ver com a presença ou a ausência do \textit{schema} formal.
+Para trabalhos futuros que dependam de uma API comercial equivalente,
+recomenda-se reservar explicitamente uma margem de repetições
+excedentes na coleta, de modo que perdas por infraestrutura não reduzam o
+tamanho efetivo da amostra abaixo do planejado.
+
+\section{Considerações finais}
+
+Este trabalho investigou em que medida modelos de linguagem de grande escala podem gerar workflows RPA executáveis em aplicações web a partir de requisitos em linguagem natural, por meio de uma plataforma em que a saída do LLM, estruturada, é submetida a um validador determinístico antes de ser executada por um motor construído sobre o Playwright.
+
+A hipótese inicial --- de que um LLM existente, combinado a uma representação intermediária estruturada e a validação e execução determinísticas, poderia reduzir o esforço de construção de RPAs web mantendo uma taxa de sucesso suficiente para demonstrar viabilidade em processos controlados --- foi confirmada apenas em parte. Foi confirmada quanto à geração: nos 82 ensaios analisados, todos os workflows foram aprovados pelas duas camadas do validador, em ambos os modos (100,00\%), de modo que nenhum workflow malformado chegou ao motor de execução. Não foi confirmada quanto à execução: o sucesso foi de 19,51\% (16 de 82 ensaios), decrescendo de 35,71\% nos cenários simples para 18,52\% nos intermediários e 3,70\% nos complexos. Esses números sustentam a viabilidade apenas para requisitos lineares e de poucos passos --- e, mesmo ali, com taxa baixa ---, e a refutam, nas condições deste experimento, para cenários que combinam múltiplas estruturas de controle. A parte da hipótese referente à redução de esforço não foi medida neste trabalho e permanece sem evidência.
+
+O eixo central do experimento não revelou vantagem detectável do \textit{schema} formal: 17,95\% de sucesso (7 de 39 ensaios) no modo \texttt{constrained} e 20,93\% (9 de 43) no modo \texttt{free}, diferença indistinguível do acaso (Seção 4.2), com validade de geração idêntica. A interpretação sustentada pelos dados é que o \textit{schema} cumpriu o papel para o qual foi desenhado --- garantir a forma da saída ---, mas não pode garantir a correção do seu conteúdo: 89,2\% das 74 ocorrências de erro de execução (\texttt{SelectorNotFoundError} e \texttt{TimeoutError}) decorrem de seletores semânticos plausíveis que não correspondem ao que a interface-alvo expõe. Além disso, sucesso de execução e aderência aos requisitos divergiram nos níveis intermediário e complexo, o que indica que executar sem erro não equivale a atender ao requisito e que as duas métricas devem ser medidas separadamente.
+
+Quanto aos objetivos específicos, foram atingidos os objetivos (i) a (vi): a definição do modelo estruturado de ações, a integração de um LLM por API, o mecanismo de validação em duas camadas, o motor de execução sobre o Playwright, o registro da execução por passo e a construção dos dezoito cenários de teste em três níveis de complexidade. O objetivo (vii) foi atingido apenas em parte: taxa de sucesso, aderência, tempo de geração, tipos de erro e consumo de tokens são reportados, mas a necessidade de intervenção humana, prevista na Metodologia, não é apresentada neste artigo.
+
+Os resultados devem ser lidos com cautela. A amostra é pequena (82 ensaios analisados, com três repetições por combinação cenário-modo); 24,07\% dos ensaios disparados foram perdidos por falhas de infraestrutura da API, e a perda não foi uniforme entre os modos; e a coleta em seis dias, com uma combinação modo-repetição por dia, confunde o efeito do modo com o do dia de coleta, já que os dias de instabilidade da API recaíram de forma desigual sobre cada modo. O estudo empregou um único modelo (Gemini), escolhido de forma provisória, e uma única aplicação-alvo própria, criada pelo próprio autor, o que limita a generalização; e a aderência é um critério determinístico definido pelo autor, ainda não validado por avaliação independente.
+
+Como trabalhos futuros, os resultados apontam para: (a) a validação semântica contra o DOM real, que confirme a existência do seletor antes da execução --- lacuna que a validação determinística de passagem única não alcança; (b) o refinamento iterativo, em que o erro de validação ou de execução é devolvido ao LLM, padrão adotado pelo ProMoAI \cite{kourani2024promoai} e deliberadamente excluído deste trabalho; (c) a repetição do experimento com mais ensaios, mais de um modelo e um delineamento que separe o modo do dia de coleta, reservando repetições excedentes para absorver perdas de infraestrutura; e (d) a avaliação em aplicações de terceiros.
+
+Em síntese, a contribuição deste trabalho é empírica: mostra, em ambiente controlado, que a validação determinística é condição necessária, mas insuficiente, para a geração confiável de RPA por LLM --- distinção entre validade formal e correção semântica já apontada na literatura \cite{bettencourt2026} ---, e que restringir a saída por \textit{schema}, isoladamente, não é o que determina o sucesso. O ponto crítico está na ancoragem entre a descrição em linguagem natural e a interface real, problema que persiste mesmo com o uso de seletores semânticos, princípio defendido por \citeonline{chen2026}.
+
+\bookmarksetup{startatroot}
+\postextual
+
+% TODO: edite o arquivo referencias.bib com as fontes reais do seu trabalho.
+\bibliography{referencias}
+
+\end{document}
