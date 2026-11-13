@@ -205,6 +205,8 @@ automações por linguagem natural, e sim como a arquitetura adotada, o
 recorte de uma representação intermediária estruturada submetida a
 validação determinística, e a avaliação sistemática da solução.
 
+A escolha deste tema decorre diretamente da trajetória profissional do autor. Atuando no setor de Inovação e Desenvolvimento de Soluções (IDS) da Cacique Combustíveis, rede de postos de combustíveis, o autor é responsável pelos robôs de RPA que apoiam a área de suprimentos: robôs que realizam diariamente cotações nos portais das companhias distribuidoras, para acompanhamento do preço do dia, e que automatizam o fluxo de pedidos, da cotação à criação, à listagem e ao cancelamento de pedidos. Nessa prática, evidencia-se o custo de construir cada robô manualmente e de mantê-lo a cada mudança na interface dos portais --- a mesma limitação discutida na Seção 2.1 ---, o que motivou investigar em que medida LLMs podem gerar esse tipo de automação a partir de descrições em linguagem natural.
+
 O problema de pesquisa que orienta este trabalho é: em que medida modelos de
 linguagem de grande escala podem ser utilizados para gerar workflows RPA
 executáveis em aplicações web a partir de requisitos descritos em linguagem
@@ -640,9 +642,7 @@ proporcionalmente mais ensaios (27,78\%) do que o modo \texttt{free}
 (20,37\%); essa diferença é relevante para a interpretação dos resultados
 a seguir, pois reduz ligeiramente o tamanho da amostra disponível para o
 modo \texttt{constrained} (n=39) em relação ao modo \texttt{free} (n=43),
-sem no entanto comprometer a comparabilidade geral, já que a diferença
-não tem relação com o desempenho do modo em si --- decorre apenas de em
-qual dia da coleta cada combinação cenário-modo caiu.
+e, como cada combinação modo-repetição foi coletada em um dia distinto (Seção 3.3), essa perda decorre do dia de coleta, e não do desempenho do modo. Isso não a torna irrelevante: reforça que, neste experimento, o efeito do modo e o do dia de coleta estão confundidos, o que limita a comparação entre os modos.
 
 \subsection{Resultados agregados gerais}
 
@@ -729,8 +729,7 @@ produziria workflows mais confiáveis, o modo \texttt{free} apresentou taxa de s
 ambas as métricas, uma diferença de cerca de 3 pontos percentuais). Dado
 que os dois modos atingiram validade de geração idêntica (100,00\%), essa
 diferença não pode ser atribuída a uma vantagem do schema formal em
-produzir saída estruturalmente mais correta --- ela se origina
-inteiramente na camada de execução, isto é, na correspondência entre os
+produzir saída estruturalmente mais correta --- ela se concentra na camada de execução, isto é, na correspondência entre os
 seletores e valores escolhidos pelo LLM e a interface real da
 aplicação-alvo.
 
@@ -780,12 +779,7 @@ desse modo, discutido com mais profundidade na Seção 5. Já no modo
 ocorrências, 53,7\%), e os dois tipos de erro associados a estruturas de
 controle aninhadas (\texttt{ForEachIterationFailed} e
 \texttt{IfBranchFailed}) ocorrem quase exclusivamente nesse modo (7 das 8
-ocorrências combinadas). Isso sugere que a ausência de restrição
-estrutural não torna o modo \texttt{free} mais propenso a gerar workflows
-sintaticamente incorretos --- a validade de geração permanece em
-100,00\% --- mas pode torná-lo mais propenso a gerar estruturas de
-controle (iteração, decisão condicional) que falham na execução real
-contra a aplicação-alvo.
+ocorrências combinadas). A ausência de restrição estrutural não tornou o modo \texttt{free} mais propenso a gerar workflows sintaticamente incorretos --- a validade de geração permanece em 100,00\%. A concentração dos erros de estruturas de controle nesse modo é compatível com a possibilidade de que ele gere iterações e decisões condicionais mais frágeis na execução, mas, com apenas oito ocorrências no total, os dados não permitem sustentar essa conclusão.
 
 \subsection{Resultados por nível de complexidade}
 
@@ -880,17 +874,7 @@ Seção 4.3: no nível intermediário, "executar sem erro" e "atender ao
 requisito" são, na prática, quase desacoplados, independentemente do
 modo de geração.
 
-Terceiro, no nível complexo, os dois modos se invertem: o modo
-\texttt{constrained} teve sucesso de execução não nulo (7,69\%, contra
-0,00\% do modo \texttt{free}), mas aderência inferior à do modo
-\texttt{free} (15,38\% contra 21,43\%). O modo \texttt{free} também
-apresentou, nesse nível, a maior latência média de todo o experimento
-(7468~ms) e o maior consumo médio de tokens entre as seis combinações
-(647, conforme dado bruto de origem), o que é consistente com a hipótese
-de que, diante de um requisito mais exigente e sem a restrição estrutural
-do schema, o modo \texttt{free} tende a produzir saídas mais longas e
-mais custosas, sem que isso se traduza necessariamente em maior taxa de
-sucesso de execução.
+Terceiro, no nível complexo, as diferenças entre os modos envolvem contagens muito pequenas: o modo \texttt{constrained} teve 1 execução bem-sucedida em 13 ensaios (7,69\%), contra nenhuma em 14 no modo \texttt{free}, e 2 ensaios aderentes, contra 3 (15,38\% contra 21,43\%). Com esses números, não se pode falar em inversão entre os modos. O modo \texttt{free} também apresentou, nesse nível, a maior latência média de todo o experimento (7468~ms), o que é compatível com a hipótese de que, diante de um requisito mais exigente e sem a restrição estrutural do \textit{schema}, ele tende a produzir saídas mais longas e mais custosas, sem que isso se traduza em maior taxa de sucesso de execução.
 
 \subsection{Tipos de erro de execução}
 
@@ -920,8 +904,7 @@ elemento, manifestando-se como \texttt{SelectorNotFoundError}. Ambos os
 tipos de erro, portanto, têm a mesma causa raiz mais provável: uma
 diferença entre o vocabulário semântico que o LLM assume para a interface
 e o vocabulário semântico que a aplicação-alvo realmente expõe em sua
-marcação HTML --- e não uma falha do motor de execução ou do mecanismo de
-validação, que funcionaram como projetado em todos os 82 ensaios.
+marcação HTML --- e não, segundo os registros de execução, uma falha do motor de execução. Quanto ao mecanismo de validação, ele não reprovou nenhum workflow e, por construção, não verifica a correspondência entre seletor e página (Seção 5.2).
 
 \section{Discussão}
 
@@ -935,7 +918,7 @@ a saída --- não produziu workflows mais confiáveis do que o modo
 poderia sugerir que impor um \textit{schema} formal é uma precaução
 desnecessária. A leitura mais precisa, no entanto, é outra: como os dois modos atingiram exatamente a mesma validade de geração (100,00\%, Seção 4.1) e o validador não reprovou nenhum workflow, não há evidência de que o \textit{schema} tenha acrescentado validade à saída, e a validade formal, de todo modo, não se estende à correção do \textit{conteúdo}. Neste experimento, restringir a \textit{forma} da resposta por um \textit{schema} formal e instruí-la por texto, com interpretação tolerante, seguida de um validador determinístico de passagem única (Seção 3.4), não se distinguiram quanto à produção de saída bem-formada.
 
-A diferença entre os modos está inteiramente na camada de execução --- na
+As diferenças numéricas entre os modos, que não foram estatisticamente detectáveis, concentram-se na camada de execução --- na
 escolha de \emph{quais} valores, seletores e passos preencher dentro de
 uma estrutura válida ---, e não na camada de geração. Isso é compatível
 com a natureza do \textit{schema} formal empregado neste trabalho: ele
